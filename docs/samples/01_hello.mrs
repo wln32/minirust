@@ -1,0 +1,5 @@
+// 01_hello.mrs —— 最小可运行程序
+
+fn main() {
+    println("hello, minirust")
+}

@@ -1,0 +1,40 @@
+// 02_basics.mrs —— 基础类型、let 推断、显式转换、string
+
+fn add(a: i32, b: i32) -> i32 {
+    return a + b
+}
+
+fn main() {
+    // 类型推断：整数字面量默认 i32，浮点默认 f64
+    let n = 42
+    let m = n + 8
+    println(m.show())                  // 50
+
+    // 显式标注时，字面量随期望类型定型（这是字面量定型，不是隐式转换）
+    let big: i64 = 9_000_000_000
+    let f: f64 = 1.5
+    let tiny: u8 = 255
+
+    // 已定型的值之间没有任何隐式转换
+    let small: u8 = 200
+    let wide: i32 = small as i32       // 必须写 as
+    let back: u8 = wide as u8          // 显式截断
+    let approx: f64 = wide as f64
+
+    // string：不可变引用，len / 切片 / 内容比较 / + 拼接 都是内建的
+    let name = "minirust"
+    let msg = "hello, " + name + "!"
+    println(msg)
+    println(msg.len().show())          // 16
+    println(msg[0..5])                 // hello
+    println(msg[7..15])                // minirust
+    println((name == "minirust").show())   // true
+
+    // bool
+    let ok = (m > 0) && (name == "minirust")
+    println(ok.show())                 // true
+    println((!ok).show())              // false
+
+    // 函数调用
+    println(add(3, 4).show())          // 7
+}

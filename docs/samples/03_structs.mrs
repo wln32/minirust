@@ -1,0 +1,79 @@
+// 03_structs.mrs —— struct 引用语义、trait、默认实现、dyn 派发、is/as
+
+struct Point {
+    x: f64
+    y: f64
+}
+
+struct Rect { top_left: Point; bottom_right: Point }   // 同行字段用分号分隔
+
+// trait：签名 + 可选默认实现
+trait Shape {
+    fn area(self) -> f64
+
+    fn name(self) -> string
+
+    // 默认实现，impl 里可以覆盖；不覆盖就直接继承
+    fn describe(self) -> string {
+        return self.name() + " area=" + self.area().show()
+    }
+}
+
+// 内建 trait Show 由 prelude 提供，这里只写 impl 就行
+impl Show for Point {
+    fn show(self) -> string {
+        return "Point(" + self.x.show() + ", " + self.y.show() + ")"
+    }
+}
+
+impl Shape for Rect {
+    fn area(self) -> f64 {
+        let w = self.bottom_right.x - self.top_left.x
+        let h = self.bottom_right.y - self.top_left.y
+        return w * h
+    }
+
+    fn name(self) -> string {
+        return "rect"
+    }
+
+    // describe 不覆盖，走默认实现
+}
+
+// 参数写成 dyn Trait：动态派发
+fn describe_shape(s: dyn Shape) -> string {
+    return s.describe()
+}
+
+fn main() {
+    // struct 是引用语义：赋值不复制对象
+    let p = Point { x: 1.0, y: 2.0 }
+    let q = p                          // q 和 p 是同一个 Point
+    q.x = 10.0
+    println(p.show())                  // Point(10, 2)
+
+    // 字段里嵌套的 struct 同样是引用
+    let r = Rect {
+        top_left: Point { x: 0.0, y: 0.0 },
+        bottom_right: Point { x: 3.0, y: 4.0 },
+    }
+    println(r.area().show())           // 12
+    println(r.describe())              // rect area=12
+
+    // 具体类型 -> dyn Trait 自动装箱（唯一的隐式转换之一）
+    let s: dyn Shape = r
+    println(describe_shape(s))         // rect area=12
+
+    // is：运行时类型判断，返回 bool
+    println((s is Rect).show())        // true
+    println((s is Point).show())       // false
+
+    // as：运行时检查的向下转型，失败则 panic
+    let rr = s as Rect
+    println(rr.area().show())          // 12
+
+    // 注意：在 if / for 的条件位置写 struct 字面量要加括号
+    if (Point { x: 5.0, y: 6.0 }.x > 0.0) {
+        println("yes")
+    }
+}

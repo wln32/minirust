@@ -1,0 +1,76 @@
+// 04_control.mrs —— if/else、for 三形态、带 label 的 break/continue、闭包
+
+fn twice(f: fn(i32) -> i32, v: i32) -> i32 {
+    return f(f(v))
+}
+
+fn main() {
+    // 1) 三段式 for
+    let sum = 0
+    for let i = 0; i < 10; i += 1 {
+        if i % 2 == 0 {
+            continue
+        }
+        sum += i
+    }
+    println(sum.show())                // 25
+
+    // 2) 只有条件的 for —— 就是别的语言的 while
+    let n = 1
+    for n < 1000 {
+        n = n * 2
+    }
+    println(n.show())                  // 1024
+
+    // 3) 死循环 + 带 label 的 break
+    let a = 0
+    search: for {
+        for let j = 0; j < 10; j += 1 {
+            a += 1
+            if a > 6 {
+                break search
+            }
+        }
+    }
+    println(a.show())                  // 7
+
+    // 4) 带 label 的 continue：直接跳到外层下一轮
+    outer: for let i = 0; i < 3; i += 1 {
+        for let j = 0; j < 3; j += 1 {
+            if j == 1 {
+                continue outer
+            }
+            println(i.show() + ":" + j.show())
+        }
+    }
+    // 输出 0:0  1:0  2:0
+
+    // 5) if / else if / else
+    let score = 73
+    if score >= 90 {
+        println("A")
+    } else if score >= 70 {
+        println("B")
+    } else {
+        println("C")
+    }
+
+    // 6) 闭包：匿名 fn，全声明；捕获即共享引用，能改外面的变量
+    let count = 0
+    let bump = fn() -> i32 {
+        count += 1
+        return count
+    }
+    bump()
+    bump()
+    println(count.show())              // 2
+
+    // 7) 闭包当值传给高阶函数（闭包 -> fn 类型，隐式转换）
+    println(twice(fn(x: i32) -> i32 { return x + 3 }, 1).show())   // 7
+
+    // 8) 闭包存进变量再调用
+    let double = fn(x: i32) -> i32 {
+        return x * 2
+    }
+    println(double(21).show())         // 42
+}

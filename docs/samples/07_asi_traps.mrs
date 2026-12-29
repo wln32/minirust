@@ -1,0 +1,36 @@
+// 07_asi_traps.mrs —— Go 风格自动分号插入的两个陷阱
+
+fn bad1() {
+    if true
+    { }                                // ✗ 上一行末尾是 'true' ⇒ ASI 插入分号 ⇒ 'if true;' 报错
+}
+
+fn bad2() {
+    if true { }
+    else { }                           // ✗ 上一行末尾是 '}' ⇒ ASI 插入分号 ⇒ 孤立的 else
+}
+
+fn bad3() {
+    struct_like
+    .field                             // ✗ 上一行末尾是标识符 ⇒ ASI ⇒ 断成两条语句
+}
+
+fn good() {
+    if true { } else { }               // ✓ 同行
+
+    if true {
+        println("ok")
+    } else {
+        println("no")
+    }
+
+    // ✓ 行尾是运算符 / 逗号 / 左括号时不插分号，所以跨行表达式合法
+    let long = 1 +
+               2 +
+               3
+    let xs = [
+        1,
+        2,
+        3,
+    ]
+}

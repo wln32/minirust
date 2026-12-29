@@ -1,0 +1,20 @@
+// 06_errors.mrs —— 故意写错，用来看类型检查与 ASI 该报什么错
+// 这些行全部应该编译失败；能通过就说明检查实现有漏洞
+
+fn main() {
+    let a: i64 = 1
+    let b: i32 = 2
+
+    let c = a + b                      // ✗ 无隐式提升：i64 + i32 类型不匹配
+    let d: i32 = a                     // ✗ i64 不能赋给 i32
+    let e = 1 + 2.0                    // ✗ i32 + f64 类型不匹配
+    let g: u8 = 300                    // ✗ 字面量越界 u8
+    let h = undefined_name             // ✗ 未定义标识符
+    let i = "abc" + 1                  // ✗ string + i32 不存在
+    let j = a                          // ✓ 合法
+    let k = j as i32                   // ✓ 合法（显式转换）
+
+    foo()                              // ✗ 未定义函数
+    let x = 1
+    x = "str"                          // ✗ string 不能赋给 i32 变量
+}
