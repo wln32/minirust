@@ -1,0 +1,81 @@
+Program
+  FnDecl p()
+    Block
+      Let a
+        Binary +
+          IntLit 1
+          Binary *
+            IntLit 2
+            IntLit 3
+      Let b
+        Binary <
+          Binary +
+            IntLit 1
+            IntLit 2
+          Binary *
+            IntLit 3
+            IntLit 4
+      Let c
+        Binary ||
+          Binary &&
+            Ident a
+            Ident b
+          Unary !
+            Ident a
+      Let d
+        Binary <<
+          Ident a
+          Binary +
+            IntLit 1
+            IntLit 2
+      Let e
+        Binary |
+          Binary &
+            Ident a
+            Ident b
+          Binary ^
+            Ident a
+            Ident b
+      Let f
+        Binary +
+          Unary -
+            Ident a
+          Unary -
+            Ident b
+      Let g
+        Cast as f64
+          Cast as i64
+            Ident a
+      Let h
+        Binary *
+          Cast as i64
+            Ident a
+          IntLit 2
+      Let i
+        Is Point
+          Ident x
+      Let j
+        Paren
+          Ident a
+      ExprStmt
+        Assign =
+          Ident q
+          Assign =
+            Ident r
+            Ident s
+      Let k
+        Binary &&
+          Binary ==
+            IntLit 1
+            IntLit 2
+          Binary !=
+            IntLit 3
+            IntLit 4
+      Let l
+        Binary *
+          Binary %
+            Ident a
+            IntLit 2
+          IntLit 3
+== diagnostics ==
+(none)

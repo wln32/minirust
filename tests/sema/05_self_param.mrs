@@ -1,0 +1,27 @@
+trait T {
+    fn m(self, a: i32) -> i32
+    fn n(self) -> i32
+    fn k(x: i32) -> i32
+}
+
+struct S {
+    v: i32
+}
+
+impl T for S {
+    fn m(self, a: i32) -> i32 {
+        return a
+    }
+    fn n(self) -> i32 {
+        return self.v
+    }
+    fn k(x: i32) -> i32 {
+        return x
+    }
+}
+
+fn free1(self) {
+}
+
+fn free2(a: i32, self) {
+}

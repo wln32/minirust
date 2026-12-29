@@ -1,0 +1,33 @@
+Program
+  FnDecl f()
+    Block
+      If
+        cond:
+          Paren
+            Binary >
+              Field .x
+                StructLit Point
+                  x:
+                    FloatLit 1.0
+                  y:
+                    FloatLit 2.0
+              FloatLit 0.0
+        Block
+          ExprStmt
+            Assign =
+              Ident y
+              IntLit 1
+      For
+        cond:
+          Paren
+            Binary >
+              Field .x
+                StructLit Point
+                  x:
+                    FloatLit 1.0
+                  y:
+                    FloatLit 2.0
+              FloatLit 0.0
+        Block
+== diagnostics ==
+(none)

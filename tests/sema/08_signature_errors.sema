@@ -1,0 +1,25 @@
+Functions (0)
+Structs (1)
+  struct S { #0 v: i32 }
+Traits (3)
+  trait Len { slot0 len(self) -> i32 }
+  trait Show { slot0 show(self) -> string }
+  trait T { slot0 a(self) -> i32 | slot1 b(self, x: i32) -> i32 | slot2 c(self) -> i32 }
+Impls (1)
+  impl T for S { a@slot0, b@slot1, d@? }
+Methods (1)
+  S -> a@slot0 impl | b@slot1 impl
+== diagnostics ==
+08_signature_errors.mrs:11:1: error E0401: impl T for S 缺少方法 'c'
+    impl T for S {
+    ^~~~~~~~~~~~~~
+    提示: trait 里没有默认实现的方法必须在 impl 里写出来
+08_signature_errors.mrs:12:5: error E0405: 方法 'T.a' 的返回类型不匹配：期望 i32，实际 i64
+        fn a(self) -> i64 {
+        ^~~~~~~~~~~~~~~~~~~
+08_signature_errors.mrs:15:16: error E0405: 方法 'T.b' 第 1 个参数类型不匹配：期望 i32，实际 i64
+        fn b(self, x: i64) -> i32 {
+                   ^~~~~~
+08_signature_errors.mrs:18:5: error E0402: impl T for S：trait 'T' 没有声明方法 'd'
+        fn d(self) {
+        ^~~~~~~~~~~~

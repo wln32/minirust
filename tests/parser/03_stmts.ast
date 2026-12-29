@@ -1,0 +1,109 @@
+Program
+  FnDecl f()
+    Block
+      Let a
+        IntLit 1
+      Let b: i64
+        IntLit 2
+      If
+        cond:
+          Binary >
+            Ident a
+            IntLit 0
+        Block
+          ExprStmt
+            Assign =
+              Ident a
+              IntLit 2
+        else:
+          If
+            cond:
+              Binary <
+                Ident a
+                IntLit 0
+            Block
+              ExprStmt
+                Assign =
+                  Ident a
+                  IntLit 3
+            else:
+              Block
+                ExprStmt
+                  Assign =
+                    Ident a
+                    IntLit 4
+      For
+        Block
+      For
+        cond:
+          Binary <
+            Ident a
+            IntLit 10
+        Block
+          ExprStmt
+            Assign +=
+              Ident a
+              IntLit 1
+      For
+        init:
+          Let i
+            IntLit 0
+        cond:
+          Binary <
+            Ident i
+            IntLit 10
+        post:
+          Assign +=
+            Ident i
+            IntLit 1
+        Block
+      For
+        cond:
+          Binary <
+            Ident a
+            IntLit 3
+        Block
+      Let init
+        IntLit 0
+      For
+        init:
+          ExprStmt
+            Assign =
+              Ident init
+              IntLit 0
+        cond:
+          Binary <
+            Ident init
+            IntLit 2
+        post:
+          Assign +=
+            Ident init
+            IntLit 1
+        Block
+      Label outer
+        For
+          init:
+            Let i
+              IntLit 0
+          cond:
+            Binary <
+              Ident i
+              IntLit 3
+          post:
+            Assign +=
+              Ident i
+              IntLit 1
+          Block
+            Label inner
+              For
+                Block
+                  Break outer
+            Continue outer
+      Label looplabel
+        Block
+      Block
+        Let nested
+          IntLit 1
+      Return
+== diagnostics ==
+(none)

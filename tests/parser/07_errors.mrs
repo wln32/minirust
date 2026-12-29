@@ -1,0 +1,16 @@
+fn f() {
+    if true
+    { }
+}
+
+fn g() {
+    for let i = 0; { }
+    for ; ; { }
+    a[1..=]
+    a[]
+}
+
+fn h() {
+    let x = 1
+    x = 2
+}

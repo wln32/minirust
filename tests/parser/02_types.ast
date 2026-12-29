@@ -1,0 +1,22 @@
+Program
+  StructDecl Boxed
+    Field a: u8
+    Field b: i32
+    Field c: i64
+    Field d: f64
+    Field e: string
+    Field f: bool
+    Field g: [i32]
+    Field h: [i32; 5]
+    Field i: [[f64; 4]; 3]
+    Field j: [[i32]]
+    Field k: fn(i32) -> i32
+    Field l: fn()
+    Field m: dyn Shape
+    Field n: Point
+  FnDecl f(a: [i32; 2], b: fn(i32, i32) -> bool) -> [string]
+    Block
+      Return
+        Ident b
+== diagnostics ==
+(none)

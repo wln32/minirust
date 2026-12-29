@@ -1,0 +1,17 @@
+Functions (1)
+  [ 0] fn Point()
+Structs (1)
+  struct Point { #0 x: i32 }
+Traits (3)
+  trait Dup { slot0 m(self) -> i32 }
+  trait Len { slot0 len(self) -> i32 }
+  trait Show { slot0 show(self) -> string }
+Impls (1)
+  impl Dup for Point { m@slot0 }
+Methods (1)
+  Point -> m@slot0 impl
+== diagnostics ==
+04_namespace.mrs:12:1: error E0206: 重复定义 struct 'Dup'：'Dup' 已被 trait 占用
+    struct Dup {
+    ^~~~~~~~~~~~
+    提示: trait 名和 struct 名共用一个名字空间（dyn X 要靠它区分），不能同名

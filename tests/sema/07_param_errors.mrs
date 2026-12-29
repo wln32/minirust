@@ -1,0 +1,16 @@
+fn f(a: i32, a: i32) {
+}
+
+trait T {
+    fn m(self, x: i32, x: i32) -> i32
+}
+
+struct S {
+    v: i32
+}
+
+impl T for S {
+    fn m(self, y: i32, z: i32) -> i32 {
+        return y
+    }
+}

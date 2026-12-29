@@ -1,0 +1,8 @@
+""
+"hello"
+"a\nb"
+"tab\there"
+"quote\"inside"
+"back\\slash"
+"\0\'\x41\x7f"
+"中文 string"

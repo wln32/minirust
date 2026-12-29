@@ -1,0 +1,30 @@
+struct Point {
+    x: f64
+    y: f64
+}
+
+trait Shape {
+    fn area(self) -> f64
+    fn name(self) -> string
+    fn describe(self) -> string {
+        return self.name()
+    }
+}
+
+impl Shape for Point {
+    fn area(self) -> f64 {
+        return 0.0
+    }
+    fn name(self) -> string {
+        return "point"
+    }
+}
+
+fn helper(a: i32, b: [i32; 3]) -> i64 {
+    return 0
+}
+
+fn main() {
+    let p = Point { x: 1.0, y: 2.0 }
+    println(p.name())
+}

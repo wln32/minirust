@@ -1,0 +1,7 @@
+// line comment
+x // trailing comment
+/* block */ y
+z /* multi
+line */ w
+/* only comment */
+v

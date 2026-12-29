@@ -1,0 +1,15 @@
+fn p() {
+    let a = 1 + 2 * 3
+    let b = 1 + 2 < 3 * 4
+    let c = a && b || !a
+    let d = a << 1 + 2
+    let e = a & b | a ^ b
+    let f = -a + -b
+    let g = a as i64 as f64
+    let h = a as i64 * 2
+    let i = x is Point
+    let j = (a)
+    q = r = s
+    let k = 1 == 2 && 3 != 4
+    let l = a % 2 * 3
+}

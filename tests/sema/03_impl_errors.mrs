@@ -1,0 +1,24 @@
+struct S {
+    v: i32
+}
+
+trait T {
+    fn m(self) -> i32
+}
+
+impl T for S {
+    fn m(self) -> i32 { return 1 }
+    fn notInTrait(self) { }
+}
+
+impl Nope for S {
+    fn m(self) -> i32 { return 2 }
+}
+
+impl T for Nope {
+    fn m(self) -> i32 { return 3 }
+}
+
+impl S for S {
+    fn m(self) -> i32 { return 4 }
+}

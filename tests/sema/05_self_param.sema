@@ -1,0 +1,30 @@
+Functions (2)
+  [ 0] fn free1()
+  [ 1] fn free2(a: i32)
+Structs (1)
+  struct S { #0 v: i32 }
+Traits (3)
+  trait Len { slot0 len(self) -> i32 }
+  trait Show { slot0 show(self) -> string }
+  trait T { slot0 m(self, a: i32) -> i32 | slot1 n(self) -> i32 | slot2 k(x: i32) -> i32 }
+Impls (1)
+  impl T for S { m@slot0, n@slot1, k@slot2 }
+Methods (1)
+  S -> k@slot2 impl | m@slot0 impl | n@slot1 impl
+== diagnostics ==
+05_self_param.mrs:4:5: error E0407: trait 'T' 的方法 'k' 必须带 self 作为第一个参数
+        fn k(x: i32) -> i32
+        ^~~~~~~~~~~~~~~~~~~
+    提示: v1 只有 x.m(...) 这种调用形式，没有 self 的方法无法被调用
+05_self_param.mrs:18:5: error E0407: impl T for S 的方法 'k' 必须带 self 作为第一个参数
+        fn k(x: i32) -> i32 {
+        ^~~~~~~~~~~~~~~~~~~~~
+    提示: v1 只有 x.m(...) 这种调用形式，没有 self 的方法无法被调用
+05_self_param.mrs:23:10: error E0209: 函数 'free1'：self 只能出现在 trait / impl 的方法里
+    fn free1(self) {
+             ^~~~
+    提示: 自由函数要接收某个值请写成普通参数
+05_self_param.mrs:26:18: error E0209: 函数 'free2'：self 只能出现在 trait / impl 的方法里
+    fn free2(a: i32, self) {
+                     ^~~~
+    提示: 自由函数要接收某个值请写成普通参数

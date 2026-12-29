@@ -1,0 +1,23 @@
+trait P {
+    fn go(self) -> i32
+}
+
+trait Q {
+    fn go(self) -> i32
+}
+
+struct R {
+    v: i32
+}
+
+impl P for R {
+    fn go(self) -> i32 {
+        return 1
+    }
+}
+
+impl Q for R {
+    fn go(self) -> i32 {
+        return 2
+    }
+}

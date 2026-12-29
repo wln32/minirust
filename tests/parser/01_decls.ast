@@ -1,0 +1,36 @@
+Program
+  FnDecl greet()
+    Block
+  FnDecl add(a: i32, b: i32) -> i32
+    Block
+      Return
+        Binary +
+          Ident a
+          Ident b
+  StructDecl Point
+    Field x: f64
+    Field y: f64
+  StructDecl Pair
+    Field left: i32
+    Field right: i32
+  TraitDecl Shape
+    Item area(self) -> f64
+    Item name(self) -> string
+    Item describe(self) -> string {default}
+      Block
+        Return
+          Call
+            callee:
+              Field .name
+                Self
+  ImplDecl Shape for Point
+    FnDecl area(self) -> f64
+      Block
+        Return
+          FloatLit 0.0
+    FnDecl name(self) -> string
+      Block
+        Return
+          StringLit "point"
+== diagnostics ==
+(none)

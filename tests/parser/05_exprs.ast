@@ -1,0 +1,120 @@
+Program
+  FnDecl e(a: [i32; 5], b: [i32])
+    Block
+      ExprStmt
+        Call
+          callee:
+            Ident f
+      ExprStmt
+        Call
+          callee:
+            Ident f
+          arg:
+            IntLit 1
+          arg:
+            IntLit 2
+      ExprStmt
+        Call
+          callee:
+            Ident f
+          arg:
+            IntLit 1
+          arg:
+            IntLit 2
+      ExprStmt
+        Call
+          callee:
+            Field .len
+              Ident a
+      ExprStmt
+        Call
+          callee:
+            Field .n
+              Call
+                callee:
+                  Field .m
+                    Ident x
+                arg:
+                  IntLit 1
+      ExprStmt
+        Index
+          Ident a
+          IntLit 0
+      ExprStmt
+        Slice ..
+          Ident a
+          start:
+            IntLit 1
+          end:
+            IntLit 2
+      ExprStmt
+        Slice ..
+          Ident a
+          end:
+            IntLit 2
+      ExprStmt
+        Slice ..
+          Ident a
+          start:
+            IntLit 2
+      ExprStmt
+        Slice ..
+          Ident a
+      ExprStmt
+        Slice ..=
+          Ident a
+          start:
+            IntLit 1
+          end:
+            IntLit 3
+      ExprStmt
+        StructLit Point
+          x:
+            FloatLit 1.0
+          y:
+            FloatLit 2.0
+      ExprStmt
+        StructLit Point
+      ExprStmt
+        ArrayLit (3 elems)
+          IntLit 1
+          IntLit 2
+          IntLit 3
+      ExprStmt
+        ArrayLit (3 elems)
+          IntLit 1
+          IntLit 2
+          IntLit 3
+      ExprStmt
+        ArrayRepeat x8
+          IntLit 0
+      ExprStmt
+        ArrayRepeat x3
+          ArrayRepeat x4
+            FloatLit 0.0
+      ExprStmt
+        Closure fn(x: i32) -> i32
+          Block
+            Return
+              Ident x
+      ExprStmt
+        Closure fn()
+          Block
+      ExprStmt
+        Cast as i64
+          Ident x
+      ExprStmt
+        Is Point
+          Ident x
+      ExprStmt
+        Self
+      ExprStmt
+        Field .b
+          Paren
+            Ident a
+      ExprStmt
+        Field .c
+          Field .b
+            Ident a
+== diagnostics ==
+(none)

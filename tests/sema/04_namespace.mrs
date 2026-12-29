@@ -1,0 +1,18 @@
+fn Point() {
+}
+
+struct Point {
+    x: i32
+}
+
+trait Dup {
+    fn m(self) -> i32
+}
+
+struct Dup {
+    y: i32
+}
+
+impl Dup for Point {
+    fn m(self) -> i32 { return 1 }
+}

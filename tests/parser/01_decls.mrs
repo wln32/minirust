@@ -1,0 +1,30 @@
+fn greet() {
+}
+
+fn add(a: i32, b: i32) -> i32 {
+    return a + b
+}
+
+struct Point {
+    x: f64
+    y: f64
+}
+
+struct Pair { left: i32; right: i32 }
+
+trait Shape {
+    fn area(self) -> f64
+    fn name(self) -> string
+    fn describe(self) -> string {
+        return self.name()
+    }
+}
+
+impl Shape for Point {
+    fn area(self) -> f64 {
+        return 0.0
+    }
+    fn name(self) -> string {
+        return "point"
+    }
+}

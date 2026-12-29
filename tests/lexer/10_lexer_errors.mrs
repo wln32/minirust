@@ -1,0 +1,8 @@
+let x = 1 @ 2
+"s unterminated
+"bad escape \q"
+"bad hex \xZZ"
+0x
+0b2
+0o9
+/* unterminated

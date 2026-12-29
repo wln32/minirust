@@ -1,0 +1,16 @@
+trait Shape {
+    fn area(self) -> f64
+}
+
+struct A {
+    x: Nope
+    y: Shape
+    z: dyn Nope2
+    w: dyn A
+    v: [Nope3]
+    u: [Nope4; 3]
+}
+
+fn f(a: Nope5) -> Nope6 {
+    return a
+}

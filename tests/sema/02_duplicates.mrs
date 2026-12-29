@@ -1,0 +1,29 @@
+fn foo() {
+}
+
+fn foo() {
+}
+
+struct A {
+    x: i32
+    y: i32
+    x: i64
+}
+
+struct A {
+    z: bool
+}
+
+trait T {
+    fn m(self) -> i32
+    fn m(self) -> i64
+}
+
+impl T for A {
+    fn m(self) -> i32 { return 1 }
+    fn m(self) -> i64 { return 2 }
+}
+
+impl T for A {
+    fn m(self) -> i32 { return 3 }
+}

@@ -1,0 +1,57 @@
+Program
+  FnDecl f()
+    Block
+      If
+        cond:
+          BoolLit True
+        Block
+          Block
+  FnDecl g()
+    Block
+      For
+        init:
+          Let i
+            IntLit 0
+        cond:
+          <error>
+        Block
+      For
+        Block
+      ExprStmt
+        Slice ..=
+          Ident a
+          start:
+            IntLit 1
+      ExprStmt
+        Index
+          Ident a
+          <error>
+  FnDecl h()
+    Block
+      Let x
+        IntLit 1
+      ExprStmt
+        Assign =
+          Ident x
+          IntLit 2
+== diagnostics ==
+07_errors.mrs:3:5: error E0100: 期望 '{'，实际是 换行（自动插入的分号）
+        { }
+        ^
+    提示: 上一行行尾触发了自动分号插入（ASI）：'{' 之类的符号必须写在上一行末尾，例如 'if x > 0 {'、'} else {'
+07_errors.mrs:6:1: error E0100: 期望 '}'，实际是 'fn'
+    fn g() {
+    ^~
+07_errors.mrs:7:20: error E0100: 期望 ';'，实际是 '{'
+        for let i = 0; { }
+                       ^
+07_errors.mrs:7:20: error E0113: 此处需要一个表达式，实际是 '{'
+        for let i = 0; { }
+                       ^
+07_errors.mrs:9:11: error E0112: '..=' 需要写右端点；切到末尾请用 '..'
+        a[1..=]
+              ^
+07_errors.mrs:10:7: error E0116: 下标不能为空
+        a[]
+          ^
+    提示: 要取整个元素直接写 a；要切片请写 a[..]

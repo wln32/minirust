@@ -1,0 +1,36 @@
+Functions (1)
+  [ 0] fn f(a: <error>) -> <error>
+Structs (1)
+  struct A { #0 x: <error>; #1 y: <error>; #2 z: <error>; #3 w: <error>; #4 v: [<error>]; #5 u: [<error>; 3] }
+Traits (3)
+  trait Len { slot0 len(self) -> i32 }
+  trait Shape { slot0 area(self) -> f64 }
+  trait Show { slot0 show(self) -> string }
+Impls (0)
+Methods (0)
+== diagnostics ==
+10_type_errors.mrs:6:8: error E0202: 未定义的类型 'Nope'
+        x: Nope
+           ^~~~
+10_type_errors.mrs:7:8: error E0202: 'Shape' 是 trait，不能直接当类型用
+        y: Shape
+           ^~~~~
+    提示: trait 作为类型必须写 dyn Shape
+10_type_errors.mrs:8:8: error E0202: 未定义的类型 'Nope2'
+        z: dyn Nope2
+           ^~~~~~~~~
+10_type_errors.mrs:9:8: error E0404: dyn A：'A' 是 struct，不是 trait
+        w: dyn A
+           ^~~~~
+10_type_errors.mrs:10:9: error E0202: 未定义的类型 'Nope3'
+        v: [Nope3]
+            ^~~~~
+10_type_errors.mrs:11:9: error E0202: 未定义的类型 'Nope4'
+        u: [Nope4; 3]
+            ^~~~~
+10_type_errors.mrs:14:9: error E0202: 未定义的类型 'Nope5'
+    fn f(a: Nope5) -> Nope6 {
+            ^~~~~
+10_type_errors.mrs:14:19: error E0202: 未定义的类型 'Nope6'
+    fn f(a: Nope5) -> Nope6 {
+                      ^~~~~

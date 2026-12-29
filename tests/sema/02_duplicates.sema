@@ -1,0 +1,36 @@
+Functions (1)
+  [ 0] fn foo()
+Structs (1)
+  struct A { #0 x: i32; #1 y: i32 }
+Traits (3)
+  trait Len { slot0 len(self) -> i32 }
+  trait Show { slot0 show(self) -> string }
+  trait T { slot0 m(self) -> i32 }
+Impls (1)
+  impl T for A { m@slot0 }
+Methods (1)
+  A -> m@slot0 impl
+== diagnostics ==
+02_duplicates.mrs:4:1: error E0206: 重复定义函数 'foo'
+    fn foo() {
+    ^~~~~~~~~~
+    提示: 同一个名字只能有一个顶层函数声明；先声明的那个生效
+02_duplicates.mrs:10:5: error E0206: struct 'A' 的字段 'x' 重复定义
+        x: i64
+        ^~~~~~
+    提示: 字段名在同一个 struct 内必须唯一；重复的那个被忽略，字段下标以先声明的为准
+02_duplicates.mrs:13:1: error E0206: 重复定义 struct 'A'：'A' 已被 struct 占用
+    struct A {
+    ^~~~~~~~~~
+    提示: 同一个名字只能声明一次；先声明的那个生效
+02_duplicates.mrs:19:5: error E0206: trait 'T' 的方法 'm' 重复定义
+        fn m(self) -> i64
+        ^~~~~~~~~~~~~~~~~
+    提示: 方法名在同一个 trait 内必须唯一
+02_duplicates.mrs:24:5: error E0206: impl 里的方法 'm' 重复定义
+        fn m(self) -> i64 { return 2 }
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    提示: 同一个 impl 内方法名必须唯一；重复的那个被忽略
+02_duplicates.mrs:27:1: error E0403: 重复的 impl：'T' 已经为 'A' 实现过了
+    impl T for A {
+    ^~~~~~~~~~~~~~

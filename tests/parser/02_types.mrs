@@ -1,0 +1,15 @@
+struct Boxed {
+    a: u8; b: i32; c: i64; d: f64; e: string; f: bool
+    g: [i32]
+    h: [i32; 5]
+    i: [[f64; 4]; 3]
+    j: [[i32]]
+    k: fn(i32) -> i32
+    l: fn()
+    m: dyn Shape
+    n: Point
+}
+
+fn f(a: [i32; 2], b: fn(i32, i32) -> bool) -> [string] {
+    return b
+}
