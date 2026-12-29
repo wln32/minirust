@@ -78,3 +78,23 @@ fn diverge() -> i32 {
     for {
     }
 }
+
+fn ok_return_in_loop() -> i32 {
+    for {
+        return 1
+    }
+}
+
+fn bad_infinite_with_break() -> i32 {
+    for {
+        break
+    }
+}
+
+fn bad_labeled_break_exits() -> i32 {
+    outer: for {
+        for {
+            break outer
+        }
+    }
+}

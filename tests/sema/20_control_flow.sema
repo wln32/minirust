@@ -1,4 +1,4 @@
-Functions (10)
+Functions (13)
   [ 0] fn ok_all_paths(a: i32) -> i32
   [ 1] fn bad_missing(a: i32) -> i32
   [ 2] fn bad_empty() -> i32
@@ -9,6 +9,9 @@ Functions (10)
   [ 7] fn bad_unknown_label()
   [ 8] fn warn_unreachable()
   [ 9] fn diverge() -> i32
+  [10] fn ok_return_in_loop() -> i32
+  [11] fn bad_infinite_with_break() -> i32
+  [12] fn bad_labeled_break_exits() -> i32
 Structs (1)
   struct S { #0 v: i32 }
 Traits (4)
@@ -57,7 +60,11 @@ Captured (0)
 20_control_flow.mrs:74:5: warning E0505: 这条语句永远不会执行：前面的 return / break / continue 已经离开
         let x = 1
         ^~~~~~~~~
-20_control_flow.mrs:80:1: error E0501: 函数 'diverge' 的返回类型是 i32，但存在没有 return 的路径
+20_control_flow.mrs:92:1: error E0501: 函数 'bad_infinite_with_break' 的返回类型是 i32，但存在没有 return 的路径
+    }
+    ^
+    提示: 所有路径都要以 return 结束（这里只看结构，不做常量判断）
+20_control_flow.mrs:100:1: error E0501: 函数 'bad_labeled_break_exits' 的返回类型是 i32，但存在没有 return 的路径
     }
     ^
     提示: 所有路径都要以 return 结束（这里只看结构，不做常量判断）

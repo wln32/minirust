@@ -205,9 +205,35 @@ public sealed class ControlFlowChecker
         ContinueStmt => false,
         BlockStmt b => BlockFallsThrough(b),
         IfStmt ifs => ifs.Else is null || CanFallThrough(ifs.Then) || CanFallThrough(ifs.Else),
-        LabeledStmt lab => lab.Inner is ForStmt || CanFallThrough(lab.Inner),
-        ForStmt => true,      // 循环可能一次都不执行（保守判断）
+        LabeledStmt lab => lab.Inner is ForStmt labeled ? ForFallsThrough(labeled, lab.Label)
+                                                        : CanFallThrough(lab.Inner),
+        ForStmt f => ForFallsThrough(f, null),
         _ => true,
+    };
+
+    /// <summary>
+    /// 循环会不会"落到末尾"：
+    ///   · 有条件（for cond { } / 三段式）⇒ 可能一次都不执行 ⇒ 会落到末尾
+    ///   · 无条件（for { } 死循环）⇒ **只有体内存在指向本层的 break 时**才落到末尾
+    ///     （回到循环头是同一次迭代的延续，不是"落到末尾"；return 是离开函数，也不是落到末尾）
+    /// </summary>
+    private static bool ForFallsThrough(ForStmt f, string? label)
+        => f.Cond is not null || HasBreakForThisLoop(f.Body, label, ownLevel: true);
+
+    /// <summary>
+    /// 循环体里有没有一个 break 指向**我们这个**循环。
+    ///   ownLevel：当前是不是"我们这个循环的直接体"——
+    ///   进了内层循环之后，裸 break 就属于内层了，只有 'break 我们的标签' 还算数。
+    /// </summary>
+    private static bool HasBreakForThisLoop(Stmt stmt, string? ourLabel, bool ownLevel) => stmt switch
+    {
+        BreakStmt b => b.Label is null ? ownLevel : b.Label == ourLabel,
+        BlockStmt bl => bl.Stmts.Any(x => HasBreakForThisLoop(x, ourLabel, ownLevel)),
+        IfStmt ifs => HasBreakForThisLoop(ifs.Then, ourLabel, ownLevel)
+                      || (ifs.Else is not null && HasBreakForThisLoop(ifs.Else, ourLabel, ownLevel)),
+        ForStmt inner => HasBreakForThisLoop(inner.Body, ourLabel, ownLevel: false),
+        LabeledStmt lab => HasBreakForThisLoop(lab.Inner, ourLabel, ownLevel),
+        _ => false,
     };
 
     private static bool BlockFallsThrough(BlockStmt block)

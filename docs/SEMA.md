@@ -409,7 +409,20 @@ CLI：`minirust check` 升级为 词法+语法+语义；建议再加 `minirust t
 3. **带标签的跳转必须是外层的 `for`（E0504）**；标签根本不存在则 **E0208**。D4 已定：不能跳 labeled 块，所以 `lbl: { break lbl }` 报 E0504
 4. **不可达语句（E0505，warning）**：块里某条语句不能落到末尾后，紧随其后的第一条语句警告一次（不是 error，免得手写测试被卡）
 
-⚠️ **一个已知的保守限制**：因为没有 `never` 类型，`fn diverge() -> i32 { for { } }` 这种"死循环永不返回"的函数会报 E0501 —— 结构上它确实可能落到末尾。要放行它需要 `!` 类型或者"循环体内有没有 break"的分析，v1 不做。`tests/sema/20_control_flow.mrs` 里把这条行为锁进了黄金文件。
+**无条件的循环怎么算**（v0.8 定）：没有 `never` 类型，所以不能靠"永远不返回"来表达，改成一条精确的结构规则：
+
+| 循环形态 | 会不会落到末尾 | 理由 |
+|---|---|---|
+| `for cond { }` / 三段式 | **会** | 可能一次都不执行 |
+| `for { }`（无条件，体内没有指向本层的 break） | **不会** | 回到循环头是同一次迭代的延续，不是"落到末尾" |
+| `for { return 1 }` | **不会** | return 是离开函数，同样不是落到末尾 |
+| `for { break }` | **会** | break 能出去 |
+| `outer: for { for { break outer } }` | **会** | 带标签的 break 穿过内层循环指向本层 |
+| `for { for { break } }` | **不会** | 内层的裸 break 属于内层，本层还是死循环 |
+
+所以 `fn diverge() -> i32 { for { } }` 现在**不再报错**。实现是 `ControlFlowChecker.HasBreakForThisLoop`：
+它带一个 `ownLevel` 标志递归，进了内层循环后裸 break 就不再属于本层，只有 `break 本层标签` 才算。
+上面六种形态都锁在 `tests/sema/20_control_flow.mrs` 的黄金文件里。
 
 ### 14.3 不检查闭包体
 
