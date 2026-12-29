@@ -28,6 +28,12 @@ public sealed class SemaTables
     /// </summary>
     public Dictionary<Ty, Dictionary<string, MethodSymbol>> MethodsByType { get; } = new();
 
+    /// <summary>
+    /// Pass 3 填：被闭包捕获的局部变量（按发现顺序）。解释器据此把这些变量放进堆单元 ——
+    /// 因为闭包捕获的是共享引用，不是拷贝。
+    /// </summary>
+    public List<CapturedLocal> CapturedLocals { get; } = new();
+
     // ── id 分配器 ─────────────────────────────────────────────────────
 
     private int _nextFnId;

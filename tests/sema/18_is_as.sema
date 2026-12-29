@@ -11,6 +11,7 @@ Impls (1)
   impl Shape for Point { area@slot0 }
 Methods (1)
   Point -> area@slot0 impl
+Captured (0)
 == diagnostics ==
 18_is_as.mrs:25:16: error E0301: Square 没有实现 Shape，不能向下转型
         let bad1 = s as Square

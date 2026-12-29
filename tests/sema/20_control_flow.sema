@@ -1,0 +1,63 @@
+Functions (10)
+  [ 0] fn ok_all_paths(a: i32) -> i32
+  [ 1] fn bad_missing(a: i32) -> i32
+  [ 2] fn bad_empty() -> i32
+  [ 3] fn ok_loops()
+  [ 4] fn bad_break()
+  [ 5] fn bad_continue()
+  [ 6] fn bad_label_not_loop()
+  [ 7] fn bad_unknown_label()
+  [ 8] fn warn_unreachable()
+  [ 9] fn diverge() -> i32
+Structs (1)
+  struct S { #0 v: i32 }
+Traits (4)
+  trait Len { slot0 len(self) -> i32 }
+  trait Show { slot0 show(self) -> string }
+  trait T { slot0 m(self) -> i32 }
+  trait U { slot0 d(self) -> i32 {默认实现} }
+Impls (1)
+  impl T for S { m@slot0 }
+Methods (1)
+  S -> m@slot0 impl
+Captured (0)
+== diagnostics ==
+20_control_flow.mrs:7:5: error E0501: trait 'U' 的方法 'd' 的返回类型是 i32，但存在没有 return 的路径
+        }
+        ^
+    提示: 所有路径都要以 return 结束（这里只看结构，不做常量判断）
+20_control_flow.mrs:17:5: error E0501: impl T for S 的方法 'm' 的返回类型是 i32，但存在没有 return 的路径
+        }
+        ^
+    提示: 所有路径都要以 return 结束（这里只看结构，不做常量判断）
+20_control_flow.mrs:32:1: error E0501: 函数 'bad_missing' 的返回类型是 i32，但存在没有 return 的路径
+    }
+    ^
+    提示: 所有路径都要以 return 结束（这里只看结构，不做常量判断）
+20_control_flow.mrs:35:1: error E0501: 函数 'bad_empty' 的返回类型是 i32，但存在没有 return 的路径
+    }
+    ^
+    提示: 所有路径都要以 return 结束（这里只看结构，不做常量判断）
+20_control_flow.mrs:53:5: error E0502: break 只能出现在 for 循环里
+        break
+        ^~~~~
+    提示: 没有循环可跳；要跳出函数请用 return
+20_control_flow.mrs:57:5: error E0503: continue 只能出现在 for 循环里
+        continue
+        ^~~~~~~~
+    提示: continue 只能用于 for 循环，不能用在 labeled 块里
+20_control_flow.mrs:62:9: error E0504: 标签 'lbl' 指向的不是 for 循环，break 不能用它
+            break lbl
+            ^~~~~~~~~
+    提示: D4：带标签的 break / continue 必须指向外层的 for 循环
+20_control_flow.mrs:68:9: error E0208: 未知的标签 'nope'
+            break nope
+            ^~~~~~~~~~
+    提示: 标签写在外层的循环前面：'名字: for ...'
+20_control_flow.mrs:74:5: warning E0505: 这条语句永远不会执行：前面的 return / break / continue 已经离开
+        let x = 1
+        ^~~~~~~~~
+20_control_flow.mrs:80:1: error E0501: 函数 'diverge' 的返回类型是 i32，但存在没有 return 的路径
+    }
+    ^
+    提示: 所有路径都要以 return 结束（这里只看结构，不做常量判断）

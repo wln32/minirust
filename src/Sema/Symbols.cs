@@ -212,6 +212,9 @@ public sealed class ImplSymbol
     public override string ToString() => $"impl {Trait.Name} for {Type.Name}";
 }
 
+/// <summary>一条"某函数里的某局部变量被闭包捕获"的记录（Pass 3 产出）。</summary>
+public sealed record CapturedLocal(string Owner, LocalSymbol Local);
+
 // ── 局部变量（Pass 3 用）─────────────────────────────────────────────
 
 public sealed class LocalSymbol

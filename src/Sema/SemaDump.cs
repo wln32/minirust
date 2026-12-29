@@ -51,6 +51,10 @@ public static class SemaDump
             sb.Append($"  {TyDisplay.Print(kv.Key)} -> {string.Join(" | ", entries)}" + "\n");
         }
 
+        sb.Append($"Captured ({t.CapturedLocals.Count})" + "\n");
+        foreach (var c in t.CapturedLocals)
+            sb.Append($"  {c.Owner}: {c.Local.Name}@slot{c.Local.Slot}" + "\n");
+
         return sb.ToString();
     }
 

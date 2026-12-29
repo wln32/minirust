@@ -10,6 +10,7 @@ Impls (1)
   impl Dup for Point { m@slot0 }
 Methods (1)
   Point -> m@slot0 impl
+Captured (0)
 == diagnostics ==
 04_namespace.mrs:12:1: error E0206: 重复定义 struct 'Dup'：'Dup' 已被 trait 占用
     struct Dup {

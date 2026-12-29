@@ -7,6 +7,7 @@ Traits (2)
   trait Show { slot0 show(self) -> string }
 Impls (0)
 Methods (0)
+Captured (0)
 == diagnostics ==
 12_operators.mrs:13:16: error E0301: + 两侧类型必须相同：i32 和 i64
         let bad1 = y + x

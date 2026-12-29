@@ -8,6 +8,8 @@ Traits (2)
   trait Show { slot0 show(self) -> string }
 Impls (0)
 Methods (0)
+Captured (1)
+  函数 'f': n@slot0
 == diagnostics ==
 19_closures.mrs:16:22: error E0301: 类型不匹配：期望 fn(i32) -> i32，实际 fn(i64) -> i32
         let bad1 = apply(fn(x: i64) -> i32 { return 1 }, 3)

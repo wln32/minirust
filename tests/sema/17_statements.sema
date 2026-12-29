@@ -8,6 +8,7 @@ Traits (2)
   trait Show { slot0 show(self) -> string }
 Impls (0)
 Methods (0)
+Captured (0)
 == diagnostics ==
 17_statements.mrs:10:5: error E0313: 语句位置只允许赋值或函数/方法调用
         1 + 2

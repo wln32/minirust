@@ -1,0 +1,80 @@
+trait T {
+    fn m(self) -> i32
+}
+
+trait U {
+    fn d(self) -> i32 {
+    }
+}
+
+struct S {
+    v: i32
+}
+
+impl T for S {
+    fn m(self) -> i32 {
+        let x = 1
+    }
+}
+
+fn ok_all_paths(a: i32) -> i32 {
+    if a > 0 {
+        return 1
+    } else {
+        return 2
+    }
+}
+
+fn bad_missing(a: i32) -> i32 {
+    if a > 0 {
+        return 1
+    }
+}
+
+fn bad_empty() -> i32 {
+}
+
+fn ok_loops() {
+    for {
+        break
+    }
+    let i = 0
+    outer: for i < 3 {
+        for i < 2 {
+            if i > 0 {
+                continue outer
+            }
+            break
+        }
+    }
+}
+
+fn bad_break() {
+    break
+}
+
+fn bad_continue() {
+    continue
+}
+
+fn bad_label_not_loop() {
+    lbl: {
+        break lbl
+    }
+}
+
+fn bad_unknown_label() {
+    for {
+        break nope
+    }
+}
+
+fn warn_unreachable() {
+    return
+    let x = 1
+}
+
+fn diverge() -> i32 {
+    for {
+    }
+}

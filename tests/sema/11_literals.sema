@@ -6,6 +6,7 @@ Traits (2)
   trait Show { slot0 show(self) -> string }
 Impls (0)
 Methods (0)
+Captured (0)
 == diagnostics ==
 11_literals.mrs:3:17: error E0303: 字面量超出 u8 的范围（0..255）
         let b: u8 = 256

@@ -9,8 +9,9 @@ namespace MiniRust.Sema;
 ///   Pass 1 类型解析（TypeResolver）
 ///   Pass 2 签名与 trait 完备性（SignatureChecker）
 ///   Pass 3 函数体类型检查（TypeChecker，复用 Pass 1 的 resolver）
+///   Pass 4 控制流检查（ControlFlowChecker：return 完备性、break/continue、label）
 ///
-/// Pass 4（控制流检查：return 完备性、break/continue/label）还没写；写好之后在这里追加一行。
+/// 前端的语义分析到这里就齐了；下一步是 M4 解释器。
 /// </summary>
 public static class SemaPipeline
 {
@@ -23,5 +24,6 @@ public static class SemaPipeline
 
         new SignatureChecker(tables, diags).Check();
         new TypeChecker(tables, diags, resolver).CheckBodies();
+        new ControlFlowChecker(tables, diags).Check();
     }
 }

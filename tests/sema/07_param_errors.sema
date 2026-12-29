@@ -10,6 +10,7 @@ Impls (1)
   impl T for S { m@slot0 }
 Methods (1)
   S -> m@slot0 impl
+Captured (0)
 == diagnostics ==
 07_param_errors.mrs:1:14: error E0207: 变量 'a' 在同一代码块里重复声明
     fn f(a: i32, a: i32) {

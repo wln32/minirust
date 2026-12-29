@@ -11,5 +11,6 @@ Impls (1)
   impl Shape for Point { area@slot0, name@slot1 }
 Methods (1)
   Point -> area@slot0 impl | describe@slot2 default | name@slot1 impl
+Captured (0)
 == diagnostics ==
 (none)

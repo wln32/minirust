@@ -7,6 +7,7 @@ Traits (2)
   trait Show { slot0 show(self) -> string }
 Impls (0)
 Methods (0)
+Captured (0)
 == diagnostics ==
 16_struct_lit.mrs:9:16: error E0314: struct 'Point' 的字面量缺少字段 'y'
         let bad1 = Point { x: 1.0 }

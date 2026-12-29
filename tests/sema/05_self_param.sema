@@ -11,6 +11,7 @@ Impls (1)
   impl T for S { m@slot0, n@slot1, k@slot2 }
 Methods (1)
   S -> k@slot2 impl | m@slot0 impl | n@slot1 impl
+Captured (0)
 == diagnostics ==
 05_self_param.mrs:4:5: error E0407: trait 'T' 的方法 'k' 必须带 self 作为第一个参数
         fn k(x: i32) -> i32

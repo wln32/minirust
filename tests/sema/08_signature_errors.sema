@@ -9,6 +9,7 @@ Impls (1)
   impl T for S { a@slot0, b@slot1, d@? }
 Methods (1)
   S -> a@slot0 impl | b@slot1 impl
+Captured (0)
 == diagnostics ==
 08_signature_errors.mrs:11:1: error E0401: impl T for S 缺少方法 'c'
     impl T for S {

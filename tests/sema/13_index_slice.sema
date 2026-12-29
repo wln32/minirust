@@ -6,6 +6,7 @@ Traits (2)
   trait Show { slot0 show(self) -> string }
 Impls (0)
 Methods (0)
+Captured (0)
 == diagnostics ==
 13_index_slice.mrs:6:15: error E0305: 下标必须是整数类型（u8 / i32 / i64），这里是 bool
         let h = s[true]

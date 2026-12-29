@@ -11,6 +11,7 @@ Impls (2)
   impl Q for R { go@slot0 }
 Methods (1)
   R -> go@slot0 impl
+Captured (0)
 == diagnostics ==
 09_ambiguity.mrs:20:5: error E0406: 类型 'R' 的方法 'go' 有歧义：trait 'P' 和 'Q' 都提供了它
         fn go(self) -> i32 {

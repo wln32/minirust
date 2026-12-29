@@ -10,6 +10,7 @@ Impls (1)
   impl Shape for Point { area@slot0, label@slot1 }
 Methods (1)
   Point -> area@slot0 impl | describe@slot2 default | label@slot1 impl
+Captured (0)
 == diagnostics ==
 14_methods.mrs:32:13: error E0205: Point 没有方法 'nope'
         let i = p.nope()

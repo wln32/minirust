@@ -9,6 +9,7 @@ Traits (2)
   trait Show { slot0 show(self) -> string }
 Impls (0)
 Methods (0)
+Captured (0)
 == diagnostics ==
 15_calls.mrs:17:16: error E0310: 这里需要一个值，但该调用没有返回值
         let bad1 = noret(1)

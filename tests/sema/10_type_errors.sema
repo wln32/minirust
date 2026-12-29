@@ -8,6 +8,7 @@ Traits (3)
   trait Show { slot0 show(self) -> string }
 Impls (0)
 Methods (0)
+Captured (0)
 == diagnostics ==
 10_type_errors.mrs:6:8: error E0202: 未定义的类型 'Nope'
         x: Nope

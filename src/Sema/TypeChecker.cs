@@ -34,7 +34,8 @@ public sealed class TypeChecker
 
     // ── 当前函数上下文 ────────────────────────────────────────────────
     private Ty? _returnType;                 // null = 无返回值
-    private string _currentName = "";        // 报错时显示
+    private string _currentName = "";        // 报错时显示（闭包里会临时改成"闭包"）
+    private string _funcLabel = "";          // 所属函数标签，闭包不覆盖（捕获记录用）
 
     public TypeChecker(SemaTables tables, DiagnosticBag diags, TypeResolver resolver)
     {
@@ -94,6 +95,7 @@ public sealed class TypeChecker
     private void Begin(string name, Ty? returnType)
     {
         _currentName = name;
+        _funcLabel = name;
         _returnType = returnType;
         _nextSlot = 0;
         _closureDepth = 0;
@@ -132,7 +134,11 @@ public sealed class TypeChecker
         {
             if (!_scopes[i].Locals.TryGetValue(name, out var local)) continue;
             // 引用的是更外层（闭包之外）作用域的变量 ⇒ 标记为被捕获
-            if (_scopes[i].ClosureDepth < _closureDepth) local.Captured = true;
+            if (_scopes[i].ClosureDepth < _closureDepth && !local.Captured)
+            {
+                local.Captured = true;
+                _tables.CapturedLocals.Add(new CapturedLocal(_funcLabel, local));
+            }
             return local;
         }
         return null;

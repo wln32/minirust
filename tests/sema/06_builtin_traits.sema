@@ -9,5 +9,6 @@ Impls (2)
   impl Len for P { len@slot0 }
 Methods (1)
   P -> len@slot0 impl | show@slot0 impl
+Captured (0)
 == diagnostics ==
 (none)

@@ -380,6 +380,41 @@ CLI：`minirust check` 升级为 词法+语法+语义；建议再加 `minirust t
 `tests/sema/` 现在是 10 个用例，覆盖 Pass 0 / 1 / 2 全部报错路径（见 `tests/README.md`）。
 注意 `SemaDump` 打印的是**符号上的 Ty**（Pass 1 的回填结果），所以 `<error>` 出现在 dump 里就说明解析失败了 —— dump 本身证明了 Pass 1 真的跑了。
 
+
+## 14. Pass 3 / Pass 4 落地情况（v0.7）
+
+前端的语义分析**已经走完**：`SemaPipeline.Run` = 声明收集 → 类型解析 → 签名检查 → 函数体类型检查 → 控制流检查。
+
+| Pass | 文件 | 规则文档 |
+|---|---|---|
+| 0 声明收集 | `DeclCollector.cs` | 本文 §2 |
+| 1 类型解析 | `TypeResolver.cs` | 本文 §3 |
+| 2 签名与 trait 完备性 | `SignatureChecker.cs` | 本文 §4 |
+| **3 函数体类型检查** | `TypeChecker.cs` | **`docs/TYPECHECK.md`** |
+| **4 控制流检查** | `ControlFlowChecker.cs` | 本文 §6 |
+
+### 14.1 Pass 3 的落地要点
+
+- 新增诊断码 **E0310–E0315**（无返回值用在值位置 / 实参个数 / 方法当值 / 语句位置 / 字面量缺字段 / 字面量字段重复）
+- 修掉前置问题 **E0118**：整数字面量超出 i64 范围时，之前 `Parser.ParsePrimary` 会静默当成 0
+- 唯一允许的隐式转换（具体类型 → dyn Trait）在 `Check` 收尾的统一比对里实现，并给出针对性报错（`Square 没有实现 Shape，不能当 dyn Shape 用`）
+- **闭包捕获**：`LookupLocal` 发现变量取自更外层的闭包作用域时，置 `LocalSymbol.Captured = true` 并记一条 `SemaTables.CapturedLocals`（`CapturedLocal(Owner, Local)`）。**解释器据此把这些变量放进堆单元** —— 闭包捕获的是共享引用不是拷贝
+- `SemaDump` 因此多了一段 `Captured (N)`，黄金文件把它锁住（例如 `19_closures.sema` 里的 `函数 'f': n@slot0`）
+
+### 14.2 Pass 4 的三件事 + 一个保守规则
+
+1. **return 完备性（E0501）**：结构判断"能否落到函数体末尾"。`return` / `break` / `continue` 不会落到末尾；`if` 要有 `else` 且两支都不落到末尾；`for` **一律算"可能落到末尾"**。
+   报错位置指向函数体的收尾 `}`。
+2. **break / continue 必须在 `for` 里（E0502 / E0503）**
+3. **带标签的跳转必须是外层的 `for`（E0504）**；标签根本不存在则 **E0208**。D4 已定：不能跳 labeled 块，所以 `lbl: { break lbl }` 报 E0504
+4. **不可达语句（E0505，warning）**：块里某条语句不能落到末尾后，紧随其后的第一条语句警告一次（不是 error，免得手写测试被卡）
+
+⚠️ **一个已知的保守限制**：因为没有 `never` 类型，`fn diverge() -> i32 { for { } }` 这种"死循环永不返回"的函数会报 E0501 —— 结构上它确实可能落到末尾。要放行它需要 `!` 类型或者"循环体内有没有 break"的分析，v1 不做。`tests/sema/20_control_flow.mrs` 里把这条行为锁进了黄金文件。
+
+### 14.3 不检查闭包体
+
+闭包里的 `break` / `continue` 不能跳外层循环，v1 干脆**不进闭包体**做控制流检查（也不查闭包的 return 完备性）。见 `docs/TYPECHECK.md` §13。
+
 ---
 
 ## 10. 手写清单（按顺序勾）

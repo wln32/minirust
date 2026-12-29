@@ -9,6 +9,7 @@ Impls (1)
   impl T for S { m@slot0, notInTrait@? }
 Methods (1)
   S -> m@slot0 impl
+Captured (0)
 == diagnostics ==
 03_impl_errors.mrs:11:5: error E0402: impl T for S：trait 'T' 没有声明方法 'notInTrait'
         fn notInTrait(self) { }
