@@ -134,8 +134,8 @@ internal static class Cli
         new("03_structs.mrs", 0, 0, "struct / trait 默认实现 / dyn / is / as"),
         new("04_control.mrs", 0, 0, "for 三形态 / label / break / continue / 闭包"),
         new("05_arrays.mrs", 0, 0, "数组(值语义) / 切片(视图) / string 切片"),
-        new("06_errors.mrs", 0, 0, "语法正确但类型错误（parser 不应报错）"),
-        new("07_asi_traps.mrs", 3, 10, "ASI 陷阱（应当报错，且不能级联爆炸）"),
+        new("06_errors.mrs", 8, 8, "语法正确、恰好 8 处类型错误（见 docs/SEMA.md §11）"),
+        new("07_asi_traps.mrs", 3, 12, "ASI 陷阱（语法错 + 恢复后 AST 上的连带错）"),
     ];
 
     private static int RunSelfTest(string[] args)
@@ -163,7 +163,9 @@ internal static class Cli
             var file = new SourceFile(exp.Name, File.ReadAllText(path));
             var diags = new DiagnosticBag();
             var tokens = new Lexer(file.Text, diags).Lex();
-            _ = new Parser(tokens, diags).ParseProgram();
+            var program = new Parser(tokens, diags).ParseProgram();
+            var tables = new SemaTables();
+            SemaPipeline.Run(tables, program, diags);        // 词法+语法+语义 Pass 0-3 全跑
 
             var ok = diags.ErrorCount >= exp.MinErrors && diags.ErrorCount <= exp.MaxErrors;
             var mark = ok ? "✓" : "✗";

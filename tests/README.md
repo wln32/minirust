@@ -58,7 +58,7 @@ minirust test tests      # 显式指定目录
 | `06_struct_lit_in_condition.mrs` | 条件位置里 struct 字面量必须加括号（解析成功路径） |
 | `07_errors.mrs` | 4 类语法错误 + 恢复后 AST：ASI 陷阱、`for` 缺 cond、`a[1..=]`、`a[]` |
 
-### sema/（10）—— Pass 0 + 1 + 2，主要测报错是否准确
+### sema/（19）—— Pass 0 + 1 + 2 + 3，测报错是否准确
 | 文件 | 覆盖 |
 |---|---|
 | `01_ok.mrs` | 四张表 + 方法表全对：函数 id、字段下标、虚表槽位、默认实现走 trait 侧、内建 trait 已注册 |
@@ -71,3 +71,12 @@ minirust test tests      # 显式指定目录
 | `08_signature_errors.mrs` | **E0405** 返回类型不匹配 + 参数类型不匹配、**E0401** 缺方法、**E0402** 多方法 |
 | `09_ambiguity.mrs` | **E0406** 两个 trait 给同一类型提供同名方法 |
 | `10_type_errors.mrs` | Pass 1：未定义类型（字段/切片/数组/参数/返回）、trait 当类型用、`dyn` 未知、`dyn` 指向 struct；表里留 `<error>` |
+| `11_literals.mrs` | Pass 3 字面量定型全表：u8 255/256、i32 边界、无注解超 i32、整数当 f64（E0302）、浮点用于整数（E0302）、`u8 = -1` |
+| `12_operators.mrs` | 运算符全表：i64+i32、bool+bool、string+i32、**数组不可比较**、u8 取负、bool 大小比较、`!` 非 bool、R1 定型（`1 + x` 通过、`y + 1.5` 报 E0302） |
+| `13_index_slice.mrs` | `s[i]` → u8、下标非整数 E0305、非引用类型下标/切片 E0304、切片端点检查 |
+| `14_methods.mrs` | 方法解析四步：字段优先、impl 方法、默认实现、dyn 虚调用、内建 `show/len`、E0205 无此方法、E0312 方法当值、E0311 参数个数 |
+| `15_calls.mrs` | 调用解析：实参随形参定型、E0310 无返回值用在值位置、E0311、E0301 实参类型、间接调用、内建、E0203、局部变量遮蔽函数后 E0304 |
+| `16_struct_lit.mrs` | E0314 缺字段、E0204 未知字段、E0315 重复字段、E0202 未知类型、数组长度/元素类型、`[]` 只允许 `[T; 0]` |
+| `17_statements.mrs` | D7：E0313 裸表达式、E0306 非 lvalue、E0308 条件非 bool、E0301 赋值不符、复合赋值 |
+| `18_is_as.mrs` | 数值互转、显式装箱 `p as dyn Shape`、向下转型、E0301 未实现 trait 的转型、E0309 非引用类型 is |
+| `19_closures.mrs` | 闭包类型、闭包赋给 fn 类型、E0301 闭包签名不符、E0310 无返回值闭包、strcut 里存闭包再调用 |

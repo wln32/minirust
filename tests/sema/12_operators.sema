@@ -1,0 +1,43 @@
+Functions (1)
+  [ 0] fn f(a: [i32; 3], b: [i32], s: string, p: P, q: P, t: bool, x: i64, y: i32, u: u8)
+Structs (1)
+  struct P { #0 v: i32 }
+Traits (2)
+  trait Len { slot0 len(self) -> i32 }
+  trait Show { slot0 show(self) -> string }
+Impls (0)
+Methods (0)
+== diagnostics ==
+12_operators.mrs:13:16: error E0301: + 两侧类型必须相同：i32 和 i64
+        let bad1 = y + x
+                   ^~~~~
+    提示: 本语言没有隐式提升，用 as 显式转换
+12_operators.mrs:14:16: error E0304: + 不能用于 bool
+        let bad2 = t + t
+                   ^~~~~
+12_operators.mrs:15:20: error E0301: 类型不匹配：期望 string，实际 i32
+        let bad3 = s + 1
+                       ^
+    提示: 本语言没有隐式数值转换，需要显式 as
+12_operators.mrs:16:16: error E0301: == 两侧类型必须相同：[i32; 3] 和 [i32]
+        let bad4 = a == b
+                   ^~~~~~
+    提示: 本语言没有隐式提升，用 as 显式转换
+12_operators.mrs:17:16: error E0304: [i32; 3] 不可比较
+        let bad9 = a == a
+                   ^~~~~~
+    提示: 数组请用循环逐元素比；切片先比 len；函数不可比较
+12_operators.mrs:18:16: error E0304: u8 没有一元负号
+        let bad5 = -u
+                   ^~
+    提示: 写 0 - x，或者先 as i32
+12_operators.mrs:19:16: error E0304: < 只能比较数值，这里是 bool
+        let bad6 = t < t
+                   ^~~~~
+12_operators.mrs:20:16: error E0304: ! 只能用于 bool，这里是 i32
+        let bad7 = !y
+                   ^~
+12_operators.mrs:21:20: error E0302: 浮点字面量 1.5 不能用于整数类型 i32
+        let bad8 = y + 1.5
+                       ^~~
+    提示: 去掉小数点，或者 as 整数类型

@@ -1,0 +1,22 @@
+struct P {
+    v: i32
+}
+
+fn f(a: [i32; 3], b: [i32], s: string, p: P, q: P, t: bool, x: i64, y: i32, u: u8) {
+    let ok1 = x + 2
+    let ok2 = 1 + x
+    let ok3 = s + s
+    let ok4 = s == "abc"
+    let ok5 = p == q
+    let ok6 = y << 2
+    let ok7 = y << x
+    let bad1 = y + x
+    let bad2 = t + t
+    let bad3 = s + 1
+    let bad4 = a == b
+    let bad9 = a == a
+    let bad5 = -u
+    let bad6 = t < t
+    let bad7 = !y
+    let bad8 = y + 1.5
+}

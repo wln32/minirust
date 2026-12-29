@@ -1,0 +1,32 @@
+trait Shape {
+    fn area(self) -> f64
+}
+
+struct Point {
+    x: f64
+}
+
+struct Square {
+    w: f64
+}
+
+impl Shape for Point {
+    fn area(self) -> f64 {
+        return 1.0
+    }
+}
+
+fn f(p: Point, s: dyn Shape, n: i32, t: string, a: [i32; 2]) {
+    let ok1 = n as i64
+    let ok2 = n as f64
+    let ok3 = 1.5 as i32
+    let ok4 = p as dyn Shape
+    let ok5 = s as Point
+    let bad1 = s as Square
+    let bad2 = n as string
+    let ok6 = s is Point
+    let ok7 = s is dyn Shape
+    let ok8 = t is dyn Shape
+    let bad3 = n is Point
+    let ok9 = a is Point
+}

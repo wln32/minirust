@@ -1,0 +1,28 @@
+fn add(a: i32, b: i32) -> i32 {
+    return a + b
+}
+
+fn noret(x: i32) {
+}
+
+fn apply(g: fn(i32) -> i32, v: i32) -> i32 {
+    return g(v)
+}
+
+fn f(x: i64) {
+    let ok1 = add(1, 2)
+    let ok2 = add(x as i32, 2)
+    let ok3 = apply(fn(v: i32) -> i32 { return v + 1 }, 5)
+    noret(1)
+    let bad1 = noret(1)
+    let bad2 = add(1)
+    let bad3 = add(1, 2, 3)
+    let bad4 = add("a", "b")
+    let h = add
+    let bad5 = h(1)
+    println("ok")
+    let bad6 = println("ok")
+    unknown(1)
+    let add = 5
+    add(1, 2)
+}

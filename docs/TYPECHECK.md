@@ -3,6 +3,9 @@
 > 实现指南，配套：`docs/SEMA.md`（Pass 0–2 已落地）、`docs/DESIGN.md`（语言设计）、`tests/`（黄金语料）。
 > 输入：Pass 0–2 建好的符号表（`SemaTables`）；输出：带 `Node.Ty` / `Node.Resolved` 标注的 AST。
 > 本文只讲 **Pass 3（函数体类型检查）**。return 完备性、break/continue/label 合法性归 Pass 4。
+>
+> **✅ v0.7 已实现**：`src/sema/TypeChecker.cs`，接在 `SemaPipeline.Run` 里（Pass 0→1→2→3）。
+> 黄金语料 `tests/sema/11–19` 按 §17 全部落地（19 个 sema 用例）。
 
 ---
 
@@ -375,7 +378,7 @@ E0304（string + i32）／E0203（未定义函数）／E0301（string 赋给 i32
 
 **01–05 号语料在 Pass 3 之后必须仍然 0 错**（03 依赖内建 `Show`，已注册 ✓）。
 
-**建议新增`tests/sema/` 用例**（一个文件一个主题）：
+**`tests/sema/11–19`（已落地）** —— 一个文件一个主题：
 
 | 文件 | 覆盖 |
 |---|---|

@@ -1,0 +1,26 @@
+Functions (1)
+  [ 0] fn f(s: string, a: [i32; 5], b: [i32], t: bool)
+Structs (0)
+Traits (2)
+  trait Len { slot0 len(self) -> i32 }
+  trait Show { slot0 show(self) -> string }
+Impls (0)
+Methods (0)
+== diagnostics ==
+13_index_slice.mrs:6:15: error E0305: 下标必须是整数类型（u8 / i32 / i64），这里是 bool
+        let h = s[true]
+                  ^~~~
+13_index_slice.mrs:7:15: error E0305: 下标必须是整数类型（u8 / i32 / i64），这里是 string
+        let i = a["x"]
+                  ^~~
+13_index_slice.mrs:8:13: error E0304: bool 不能用下标访问
+        let j = t[0]
+                ^~~~
+    提示: 只有数组、切片、string 可以
+13_index_slice.mrs:11:13: error E0304: bool 不能切片
+        let n = t[0..1]
+                ^~~~~~~
+    提示: 只有数组、切片、string 可以
+13_index_slice.mrs:13:15: error E0305: 切片端点必须是整数类型，这里是 bool
+        let q = s[true..2]
+                  ^~~~

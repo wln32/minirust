@@ -1,0 +1,14 @@
+fn f(s: string, a: [i32; 5], b: [i32], t: bool) {
+    let c = s[0]
+    let d: u8 = s[1]
+    let e = a[0]
+    let g = b[1]
+    let h = s[true]
+    let i = a["x"]
+    let j = t[0]
+    let k = s[0..2]
+    let l = a[1..3]
+    let n = t[0..1]
+    let o = a[1..=3]
+    let q = s[true..2]
+}

@@ -1,0 +1,34 @@
+Functions (1)
+  [ 0] fn f()
+Structs (0)
+Traits (2)
+  trait Len { slot0 len(self) -> i32 }
+  trait Show { slot0 show(self) -> string }
+Impls (0)
+Methods (0)
+== diagnostics ==
+11_literals.mrs:3:17: error E0303: 字面量超出 u8 的范围（0..255）
+        let b: u8 = 256
+                    ^~~
+11_literals.mrs:5:18: error E0303: 字面量超出 i32 的范围（-2147483648..2147483647）
+        let d: i32 = 2147483648
+                     ^~~~~~~~~~
+11_literals.mrs:7:13: error E0303: 整数字面量 3000000000 超出默认类型 i32 的范围
+        let g = 3000000000
+                ^~~~~~~~~~
+    提示: 显式标注类型：let x: i64 = ...
+11_literals.mrs:8:18: error E0302: 整数字面量 1 不能当 f64 用
+        let h: f64 = 1
+                     ^
+    提示: 写 1.0，或者 1 as f64
+11_literals.mrs:10:18: error E0302: 浮点字面量 1.5 不能用于整数类型 i32
+        let j: i32 = 1.5
+                     ^~~
+    提示: 去掉小数点，或者 as 整数类型
+11_literals.mrs:11:17: error E0303: u8 不能取负（范围 0..255）
+        let k: u8 = -1
+                    ^~
+11_literals.mrs:13:13: error E0303: 整数字面量 2147483648 超出默认类型 i32 的范围
+        let m = 2147483648
+                ^~~~~~~~~~
+    提示: 显式标注类型：let x: i64 = ...

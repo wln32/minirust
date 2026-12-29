@@ -1,0 +1,25 @@
+Functions (1)
+  [ 0] fn f(p: Point, s: dyn Shape, n: i32, t: string, a: [i32; 2])
+Structs (2)
+  struct Point { #0 x: f64 }
+  struct Square { #0 w: f64 }
+Traits (3)
+  trait Len { slot0 len(self) -> i32 }
+  trait Shape { slot0 area(self) -> f64 }
+  trait Show { slot0 show(self) -> string }
+Impls (1)
+  impl Shape for Point { area@slot0 }
+Methods (1)
+  Point -> area@slot0 impl
+== diagnostics ==
+18_is_as.mrs:25:16: error E0301: Square 没有实现 Shape，不能向下转型
+        let bad1 = s as Square
+                   ^~~~~~~~~~~
+    提示: 只能转到确实实现了该 trait 的 struct
+18_is_as.mrs:26:16: error E0301: i32 不能用 as 转成 string
+        let bad2 = n as string
+                   ^~~~~~~~~~~
+    提示: 只有数值之间、以及 dyn Trait → struct 允许 as
+18_is_as.mrs:30:16: error E0309: is 的左边必须是引用类型（struct / dyn / string / 数组 / 切片），这里是 i32
+        let bad3 = n is Point
+                   ^

@@ -28,7 +28,13 @@ public static class DiagnosticCodes
     public const string NotAnLValue = "E0306";            // 赋值目标不是 lvalue
     public const string ReturnTypeMismatch = "E0307";     // 返回类型不匹配
     public const string ConditionMustBeBool = "E0308";    // 条件必须是 bool
-    public const string NotAReferenceType = "E0309";      // 非引用类型不能 is / as
+    public const string NotAReferenceType = "E0309";        // 非引用类型不能 is / as
+    public const string VoidCallInValuePosition = "E0310"; // 无返回值调用出现在值位置
+    public const string ArgCountMismatch = "E0311";        // 实参个数与形参不符
+    public const string MethodUsedAsValue = "E0312";       // 方法当值使用（没调用）
+    public const string StatementNotAllowed = "E0313";     // 语句位置只能放赋值或调用
+    public const string StructLitMissingField = "E0314";   // struct 字面量缺字段
+    public const string StructLitDuplicateField = "E0315"; // struct 字面量字段写了两遍
 
     // ── E04xx trait / impl ────────────────────────────────────────
     public const string MissingTraitMethod = "E0401";     // impl 缺少 trait 方法

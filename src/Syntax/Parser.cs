@@ -650,7 +650,13 @@ public sealed class Parser
             case TokenKind.IntLit:
             {
                 var tok = Advance();
-                Lexer.TryParseIntLiteral(tok.Text, out var v);
+                var v = 0L;
+                if (!Lexer.TryParseIntLiteral(tok.Text, out v))
+                {
+                    // 之前这里静默变成 0，会让类型检查的分"范围检查"形同虚设
+                    Error("E0118", $"整数字面量 {tok.Text} 超出 i64 范围", tok.Span);
+                    v = 0L;
+                }
                 return Sp(new IntLitExpr(v, tok.Text), start);
             }
             case TokenKind.FloatLit:

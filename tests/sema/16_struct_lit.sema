@@ -1,0 +1,38 @@
+Functions (1)
+  [ 0] fn f()
+Structs (1)
+  struct Point { #0 x: f64; #1 y: f64 }
+Traits (2)
+  trait Len { slot0 len(self) -> i32 }
+  trait Show { slot0 show(self) -> string }
+Impls (0)
+Methods (0)
+== diagnostics ==
+16_struct_lit.mrs:9:16: error E0314: struct 'Point' 的字面量缺少字段 'y'
+        let bad1 = Point { x: 1.0 }
+                   ^~~~~~~~~~~~~~~~
+16_struct_lit.mrs:10:40: error E0204: struct 'Point' 没有字段 'z'
+        let bad2 = Point { x: 1.0, y: 2.0, z: 3.0 }
+                                           ^~~~~~
+    提示: 字段: x, y
+16_struct_lit.mrs:11:32: error E0315: 字段 'x' 在字面量里写了两遍
+        let bad3 = Point { x: 1.0, x: 2.0, y: 1.0 }
+                                   ^~~~~~
+16_struct_lit.mrs:12:27: error E0301: 类型不匹配：期望 f64，实际 string
+        let bad4 = Point { x: "a", y: 2.0 }
+                              ^~~
+    提示: 本语言没有隐式数值转换，需要显式 as
+16_struct_lit.mrs:13:16: error E0202: 未定义的类型 'Nope'
+        let bad5 = Nope { x: 1.0 }
+                   ^~~~~~~~~~~~~~~
+16_struct_lit.mrs:16:26: error E0301: 数组长度不匹配：期望 2 个元素，实际写了 3 个
+        let bad6: [i32; 2] = [1, 2, 3]
+                             ^~~~~~~~~
+16_struct_lit.mrs:17:30: error E0301: 类型不匹配：期望 i32，实际 string
+        let bad7: [i32; 3] = [1, "a", 3]
+                                 ^~~
+    提示: 本语言没有隐式数值转换，需要显式 as
+16_struct_lit.mrs:20:16: error E0301: 空数组字面量 [] 只能用在 [T; 0] 的位置
+        let bad8 = []
+                   ^~
+    提示: 本语言没有动态数组；非空数组请写出元素

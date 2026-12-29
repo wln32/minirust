@@ -1,0 +1,20 @@
+fn ret_i32() -> i32 {
+    return 1
+}
+
+fn noret() {
+    return
+}
+
+fn f(t: bool, x: i32) {
+    1 + 2
+    x
+    (x) = 1
+    if x {
+    }
+    for x {
+    }
+    let y = 1
+    y = "s"
+    x += t
+}
