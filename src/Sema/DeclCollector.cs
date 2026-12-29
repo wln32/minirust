@@ -19,12 +19,14 @@ public sealed class DeclCollector
 {
     private readonly SemaTables _tables;
     private readonly DiagnosticBag _diags;
+    private readonly TypeResolver _resolver;
     private readonly List<ImplDecl> _pendingImpls = new();
 
     public DeclCollector(SemaTables tables, DiagnosticBag diags)
     {
         _tables = tables;
         _diags = diags;
+        _resolver = new TypeResolver(tables, diags);   // 解析 impl 目标类型用（不解析签名，那是 Pass 1）
     }
 
     public void Collect(Program program)
@@ -198,29 +200,25 @@ public sealed class DeclCollector
     }
 
     /// <summary>
-    /// impl 的目标类型：struct 名，或基础类型关键字（u8 / i32 / i64 / f64 / string / bool）。
-    /// 基础类型没有符号，所以这里直接给出 Ty —— MethodsByType 按 Ty 作键，两边对得上。
+    /// impl 的目标类型：解析完整类型（struct 名 / 基础类型 / [T] / [T; N]），
+    /// 但只允许**具体类型** —— dyn Trait 和 fn 类型不能 impl（前者本来就靠虚表派发，后者没有字段可比）。
+    ///
+    /// 注意：impl 在第二遍扫描时处理，此时 struct / trait 名字都已登记完，所以这里可以直接解析类型。
     /// </summary>
     private Ty? ResolveImplTarget(ImplDecl im)
     {
-        Ty? primitive = im.TypeName switch
+        var type = _resolver.Resolve(im.TargetType);
+        if (type is TyError) return null;             // Resolve 已经报过错了
+
+        if (type is TyDyn or TyFn)
         {
-            "u8" => new TyU8(),
-            "i32" => new TyI32(),
-            "i64" => new TyI64(),
-            "f64" => new TyF64(),
-            "string" => new TyString(),
-            "bool" => new TyBool(),
-            _ => null,
-        };
-        if (primitive is not null) return primitive;
+            _diags.Error(DiagnosticCodes.InvalidImplTarget,
+                $"不能给 {TyDisplay.Print(type)} 实现 trait", im.TargetType.Span,
+                "impl 的目标必须是一个具体类型：struct、基础类型、定长数组或切片");
+            return null;
+        }
 
-        if (_tables.Structs.TryGetValue(im.TypeName, out var st)) return new TyStruct(st);
-
-        _diags.Error(DiagnosticCodes.UndefinedType,
-            $"未定义的类型 '{im.TypeName}'", im.Span,
-            "impl 的目标必须是已声明的 struct，或基础类型 u8 / i32 / i64 / f64 / string / bool");
-        return null;
+        return type;
     }
 
     // ── 小工具 ────────────────────────────────────────────────────────

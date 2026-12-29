@@ -18,10 +18,9 @@ Captured (0)
     impl Nope for S {
     ^~~~~~~~~~~~~~~~~
     提示: impl 的第一个名字必须是已声明的 trait
-03_impl_errors.mrs:18:1: error E0202: 未定义的类型 'Nope'
+03_impl_errors.mrs:18:12: error E0202: 未定义的类型 'Nope'
     impl T for Nope {
-    ^~~~~~~~~~~~~~~~~
-    提示: impl 的目标必须是已声明的 struct，或基础类型 u8 / i32 / i64 / f64 / string / bool
+               ^~~~
 03_impl_errors.mrs:22:1: error E0404: 'S' 是 struct，不是 trait
     impl S for S {
     ^~~~~~~~~~~~~~

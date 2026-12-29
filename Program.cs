@@ -35,16 +35,17 @@ internal static class Cli
     private static int Help()
     {
         Console.WriteLine("""
-            minirust —— MiniRust 语言工具（v0.1：只有 lexer 与 parser）
+            minirust —— MiniRust 编译器前端（词法 + 语法 + 语义 Pass 0-4）
 
               minirust tokens <file.mrs>   打印 token 流（ASI 产生的虚拟分号标记为 ⟨自动分号⟩）
-              minirust ast    <file.mrs>   打印 AST 缩进树
-              minirust check  <file.mrs>   词法+语法检查
-              minirust decls  <file.mrs>   词法+语法+Pass 0（声明收集），打印四张符号表
-              minirust test   [目录]       黄金文件差分测试（tests/ 三阶段）；--update 重写黄金文件
-              minirust selftest [目录]     用 docs/samples 里的样例做回归测试
+              minirust ast    <file.mrs>   打印 AST 缩进树（含语法错误恢复后的形状）
+              minirust check  <file.mrs>   词法 + 语法 + 语义 全跑，报告诊断
+              minirust decls  <file.mrs>   同 check，另外打印符号表（函数/结构体/trait/impl/方法/捕获）
+              minirust test   [目录]       黄金文件差分测试（tests/ 下 lexer/parser/sema 三阶段）；--update 重写黄金文件
+              minirust selftest [目录]     用 docs/samples 的样例做回归（同样跑完整语义）
 
-            语法与设计见 docs/DESIGN.md，语义分析见 docs/SEMA.md，语言样例见 docs/samples/。
+            文档：docs/DESIGN.md（语言设计）· docs/SEMA.md（Pass 0-4 实现）· docs/TYPECHECK.md（Pass 3 规则）
+            样例：docs/samples/*.mrs        黄金语料：tests/（说明见 tests/README.md）
             """);
         return 0;
     }
@@ -80,25 +81,34 @@ internal static class Cli
         return diags.HasErrors ? 1 : 0;
     }
 
-    // ── check ─────────────────────────────────────────────────────────
+    // ── check（词法 + 语法 + 语义 Pass 0-4 全跑）───────────────────────
     private static int RunCheck(string[] args)
     {
         if (!TryLoad(args, out var file, out var diags)) return 2;
         var tokens = new Lexer(file!.Text, diags).Lex();
         var program = new Parser(tokens, diags).ParseProgram();
-        var decls = program.Decls.Count;
-        var fns = program.Decls.OfType<FnDecl>().Count();
+
+        var tables = new SemaTables();
+        SemaPipeline.Run(tables, program, diags);        // Pass 0-4
+
         if (diags.HasErrors)
         {
             Console.Error.Write(diags.Render(file));
-            Console.Error.WriteLine($"✗ {file.Path}: {diags.ErrorCount} 个错误");
+            Console.Error.WriteLine($"✗ {file.Path}: {diags.ErrorCount} 个错误，{diags.WarningCount} 个警告");
             return 1;
         }
-        Console.WriteLine($"✓ {file.Path}: {tokens.Count} tokens, {decls} 顶层声明 ({fns} 个 fn)");
+
+        // 成功时也把 warning 打出来（有警告不代表失败）
+        if (diags.WarningCount > 0) Console.Error.Write(diags.Render(file));
+
+        var fns = program.Decls.OfType<FnDecl>().Count();
+        Console.WriteLine($"✓ {file.Path}: {tokens.Count} tokens | " +
+            $"{fns} fn, {tables.Structs.Count} struct, {tables.Traits.Count} trait（含内建 Show/Len）, {tables.Impls.Count} impl | " +
+            $"{diags.WarningCount} 个警告");
         return 0;
     }
 
-    // ── decls（Pass 0：声明收集）──────────────────────────────────────
+    // ── decls（跑完整语义 + 打印符号表）───────────────────────────────
     private static int RunDecls(string[] args)
     {
         if (!TryLoad(args, out var file, out var diags)) return 2;
@@ -106,7 +116,7 @@ internal static class Cli
         var program = new Parser(tokens, diags).ParseProgram();
 
         var tables = new SemaTables();
-        SemaPipeline.Run(tables, program, diags);            // Pass 0 + 1 + 2；有语法错也照样跑，尽量多报
+        SemaPipeline.Run(tables, program, diags);            // Pass 0-4；有语法错也照样跑，尽量多报
 
         Console.Write(SemaDump.Print(tables));
 

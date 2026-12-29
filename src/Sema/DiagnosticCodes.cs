@@ -45,6 +45,7 @@ public static class DiagnosticCodes
     public const string AmbiguousMethod = "E0406";        // 多个 impl 提供同名方法
     public const string MethodMissingSelf = "E0407";      // trait / impl 的方法必须带 self
     public const string BuiltinMethodShadowed = "E0408";  // 用户的 impl 覆盖了内建方法（warning）
+    public const string InvalidImplTarget = "E0409";      // impl 的目标不是具体类型（dyn / fn）
 
     // ── E05xx 控制流 ──────────────────────────────────────────────
     public const string MissingReturn = "E0501";        // 函数可能没有 return

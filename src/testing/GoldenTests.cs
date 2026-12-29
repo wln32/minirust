@@ -103,8 +103,8 @@ public static class GoldenTests
         return fail == 0 ? 0 : 1;
     }
 
-    // 说明：sema 阶段目前跑的是 Pass 0 + 1 + 2（SemaPipeline.Run），
-    //       Pass 3/4 落地后黄金文件会跟着变，届时 --update 并人工确认。
+    // 说明：sema 阶段跑的是完整语义 Pass 0-4（SemaPipeline.Run）。
+    //       以后加解释器 / 模块系统等阶段时，黄金文件会跟着变，届时 --update 并人工确认。
     // ── 各阶段的输出 ──────────────────────────────────────────────────
 
     private static string Produce(string stage, string text, string name)
@@ -131,7 +131,7 @@ public static class GoldenTests
             {
                 var program = new Parser(tokens, diags).ParseProgram();
                 var tables = new SemaTables();
-                SemaPipeline.Run(tables, program, diags);      // Pass 0 + 1 + 2
+                SemaPipeline.Run(tables, program, diags);      // Pass 0-4
                 body = SemaDump.Print(tables);
                 break;
             }

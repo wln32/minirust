@@ -79,7 +79,7 @@ public static class AstPrinter
                     break;
 
                 case ImplDecl im:
-                    Line($"ImplDecl {im.TraitName} for {im.TypeName}");
+                    Line($"ImplDecl {im.TraitName} for {Type(im.TargetType)}");
                     Push();
                     foreach (var fn in im.Fns) Decl(fn);
                     Pop();

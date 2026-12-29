@@ -1,0 +1,26 @@
+Functions (1)
+  [ 0] fn f(a: [i32; 3], b: [i32], n: i32)
+Structs (0)
+Traits (4)
+  trait Len { slot0 len(self) -> i32 }
+  trait Nope { slot0 n(self) -> i32 }
+  trait Show { slot0 show(self) -> string }
+  trait Twice { slot0 twice(self) -> i32 }
+Impls (3)
+  impl Twice for i32 { twice@slot0 }
+  impl Twice for [i32] { twice@slot0 }
+  impl Twice for [i32; 3] { twice@slot0 }
+Methods (3)
+  [i32; 3] -> twice@slot0 impl
+  [i32] -> twice@slot0 impl
+  i32 -> twice@slot0 impl
+Captured (0)
+== diagnostics ==
+22_impl_targets.mrs:27:15: error E0409: 不能给 dyn Twice 实现 trait
+    impl Nope for dyn Twice {
+                  ^~~~~~~~~
+    提示: impl 的目标必须是一个具体类型：struct、基础类型、定长数组或切片
+22_impl_targets.mrs:33:15: error E0409: 不能给 fn(i32) -> i32 实现 trait
+    impl Nope for fn(i32) -> i32 {
+                  ^~~~~~~~~~~~~~
+    提示: impl 的目标必须是一个具体类型：struct、基础类型、定长数组或切片

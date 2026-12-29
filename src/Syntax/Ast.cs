@@ -41,7 +41,8 @@ public sealed record TraitDecl(string Name, IReadOnlyList<TraitItem> Items) : De
 
 public sealed record TraitItem(string Name, IReadOnlyList<Param> Params, TypeRef? ReturnType, BlockStmt? DefaultBody) : Node;
 
-public sealed record ImplDecl(string TraitName, string TypeName, IReadOnlyList<FnDecl> Fns) : Decl;
+/// <summary>impl Trait for TargetType。TargetType 是完整类型（struct 名 / 基础类型 / [T] / [T; N]）。</summary>
+public sealed record ImplDecl(string TraitName, TypeRef TargetType, IReadOnlyList<FnDecl> Fns) : Decl;
 
 // ── 类型引用（语法层）─────────────────────────────────────────────────
 public abstract record TypeRef : Node;

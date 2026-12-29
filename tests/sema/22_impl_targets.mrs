@@ -1,0 +1,45 @@
+trait Twice {
+    fn twice(self) -> i32
+}
+
+trait Nope {
+    fn n(self) -> i32
+}
+
+impl Twice for i32 {
+    fn twice(self) -> i32 {
+        return self + self
+    }
+}
+
+impl Twice for [i32] {
+    fn twice(self) -> i32 {
+        return self.len()
+    }
+}
+
+impl Twice for [i32; 3] {
+    fn twice(self) -> i32 {
+        return 6
+    }
+}
+
+impl Nope for dyn Twice {
+    fn n(self) -> i32 {
+        return 0
+    }
+}
+
+impl Nope for fn(i32) -> i32 {
+    fn n(self) -> i32 {
+        return 0
+    }
+}
+
+fn f(a: [i32; 3], b: [i32], n: i32) {
+    let x = a.twice()
+    let y = b.twice()
+    let z = n.twice()
+    let p = a.len()
+    let q = b.len()
+}

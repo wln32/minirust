@@ -213,7 +213,7 @@ public sealed class Parser
         Advance();                                     // 'impl'
         var traitName = Expect(TokenKind.Ident, "trait 名").Text;
         Expect(TokenKind.KwFor, " 'for'");
-        var typeName = ParseImplTargetName();
+        var targetType = ParseType();                  // 完整类型：i32 / Point / [i32] / [i32; 5] / …
         Expect(TokenKind.LBrace, " '{'");
         var fns = new List<FnDecl>();
         SkipSemis();
@@ -226,27 +226,7 @@ public sealed class Parser
             if (_p == before) Advance();
         }
         Expect(TokenKind.RBrace, " '}'");
-        return Sp(new ImplDecl(traitName, typeName, fns), start);
-    }
-
-    /// <summary>
-    /// impl 的目标类型名：struct 名，或**基础类型关键字**（impl Show for i32 这种）。
-    /// 只接受名字 / 基础类型，不接受 [T]、fn(..) 这类复合类型（要支持得先改成解析完整类型）。
-    /// </summary>
-    private string ParseImplTargetName()
-    {
-        switch (Cur.Kind)
-        {
-            case TokenKind.Ident:
-            case TokenKind.KwU8 or TokenKind.KwI32 or TokenKind.KwI64
-                 or TokenKind.KwF64 or TokenKind.KwString or TokenKind.KwBool:
-                return Advance().Text;
-
-            default:
-                Error("E0100", $"期望类型名，实际是 {Cur.Describe()}", Cur.Span,
-                    "impl 的目标可以是 struct 名，或基础类型 u8 / i32 / i64 / f64 / string / bool");
-                return Cur.Text;
-        }
+        return Sp(new ImplDecl(traitName, targetType, fns), start);
     }
 
     // ── 类型 ──────────────────────────────────────────────────────────
