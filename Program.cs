@@ -1,0 +1,228 @@
+using MiniRust.Diagnostics;
+using MiniRust.Sema;
+using MiniRust.Syntax;
+using MiniRust.Testing;
+
+namespace MiniRust;
+
+// 类名不叫 Program：AST 根节点叫 MiniRust.Syntax.Program，
+// 而语义层在 MiniRust.Sema 里，未限定的 Program 会优先解析到这里的静态类，撞名。
+internal static class Cli
+{
+    private static int Main(string[] args)
+    {
+        Console.OutputEncoding = System.Text.Encoding.UTF8;
+        if (args.Length == 0) { Usage(); return 2; }
+        return args[0] switch
+        {
+            "tokens" => RunTokens(args),
+            "ast" => RunAst(args),
+            "check" => RunCheck(args),
+            "decls" => RunDecls(args),
+            "test" => RunGoldenTest(args),
+            "selftest" => RunSelfTest(args),
+            "help" or "-h" or "--help" => Help(),
+            _ => Unknown(args[0]),
+        };
+    }
+
+    private static void Usage()
+    {
+        Console.Error.WriteLine("用法: minirust <tokens|ast|check|decls|test|selftest> <文件.mrs>");
+        Console.Error.WriteLine("      minirust help   查看详细说明");
+    }
+
+    private static int Help()
+    {
+        Console.WriteLine("""
+            minirust —— MiniRust 语言工具（v0.1：只有 lexer 与 parser）
+
+              minirust tokens <file.mrs>   打印 token 流（ASI 产生的虚拟分号标记为 ⟨自动分号⟩）
+              minirust ast    <file.mrs>   打印 AST 缩进树
+              minirust check  <file.mrs>   词法+语法检查
+              minirust decls  <file.mrs>   词法+语法+Pass 0（声明收集），打印四张符号表
+              minirust test   [目录]       黄金文件差分测试（tests/ 三阶段）；--update 重写黄金文件
+              minirust selftest [目录]     用 docs/samples 里的样例做回归测试
+
+            语法与设计见 docs/DESIGN.md，语义分析见 docs/SEMA.md，语言样例见 docs/samples/。
+            """);
+        return 0;
+    }
+
+    private static int Unknown(string cmd)
+    {
+        Console.Error.WriteLine($"未知命令: {cmd}");
+        Usage();
+        return 2;
+    }
+
+    // ── tokens ────────────────────────────────────────────────────────
+    private static int RunTokens(string[] args)
+    {
+        if (!TryLoad(args, out var file, out var diags)) return 2;
+        var tokens = new Lexer(file!.Text, diags).Lex();
+        Console.Write(TokenDump.Print(tokens));
+        return Finish(file, diags);
+    }
+
+    // ── ast ───────────────────────────────────────────────────────────
+    private static int RunAst(string[] args)
+    {
+        if (!TryLoad(args, out var file, out var diags)) return 2;
+        var tokens = new Lexer(file!.Text, diags).Lex();
+        var program = new Parser(tokens, diags).ParseProgram();
+        if (diags.HasErrors)
+        {
+            Console.Error.Write(diags.Render(file));
+            Console.Error.WriteLine($"解析失败，共 {diags.ErrorCount} 个错误（AST 仅供参考）");
+        }
+        Console.Write(AstPrinter.Print(program));
+        return diags.HasErrors ? 1 : 0;
+    }
+
+    // ── check ─────────────────────────────────────────────────────────
+    private static int RunCheck(string[] args)
+    {
+        if (!TryLoad(args, out var file, out var diags)) return 2;
+        var tokens = new Lexer(file!.Text, diags).Lex();
+        var program = new Parser(tokens, diags).ParseProgram();
+        var decls = program.Decls.Count;
+        var fns = program.Decls.OfType<FnDecl>().Count();
+        if (diags.HasErrors)
+        {
+            Console.Error.Write(diags.Render(file));
+            Console.Error.WriteLine($"✗ {file.Path}: {diags.ErrorCount} 个错误");
+            return 1;
+        }
+        Console.WriteLine($"✓ {file.Path}: {tokens.Count} tokens, {decls} 顶层声明 ({fns} 个 fn)");
+        return 0;
+    }
+
+    // ── decls（Pass 0：声明收集）──────────────────────────────────────
+    private static int RunDecls(string[] args)
+    {
+        if (!TryLoad(args, out var file, out var diags)) return 2;
+        var tokens = new Lexer(file!.Text, diags).Lex();
+        var program = new Parser(tokens, diags).ParseProgram();
+
+        var tables = new SemaTables();
+        SemaPipeline.Run(tables, program, diags);            // Pass 0 + 1 + 2；有语法错也照样跑，尽量多报
+
+        Console.Write(SemaDump.Print(tables));
+
+        if (!diags.HasErrors) return 0;
+        Console.Error.Write(diags.Render(file));
+        Console.Error.WriteLine($"✗ {diags.ErrorCount} 个错误");
+        return 1;
+    }
+
+    // ── test（黄金文件差分测试）────────────────────────────────────────
+    private static int RunGoldenTest(string[] args)
+    {
+        var update = args.Any(a => a == "--update");
+        var dir = args.Skip(1).FirstOrDefault(a => !a.StartsWith("--"));
+        return GoldenTests.Run(dir, update);
+    }
+
+    // ── selftest ──────────────────────────────────────────────────────
+    private record Expectation(string Name, int MinErrors, int MaxErrors, string Note);
+
+    private static readonly Expectation[] Expectations =
+    [
+        new("01_hello.mrs", 0, 0, "最小程序"),
+        new("02_basics.mrs", 0, 0, "基础类型 / let 推断 / 显式转换 / string"),
+        new("03_structs.mrs", 0, 0, "struct / trait 默认实现 / dyn / is / as"),
+        new("04_control.mrs", 0, 0, "for 三形态 / label / break / continue / 闭包"),
+        new("05_arrays.mrs", 0, 0, "数组(值语义) / 切片(视图) / string 切片"),
+        new("06_errors.mrs", 0, 0, "语法正确但类型错误（parser 不应报错）"),
+        new("07_asi_traps.mrs", 3, 10, "ASI 陷阱（应当报错，且不能级联爆炸）"),
+    ];
+
+    private static int RunSelfTest(string[] args)
+    {
+        var dir = FindSamplesDir(args.Length > 1 ? args[1] : null);
+        if (dir is null)
+        {
+            Console.Error.WriteLine("找不到 docs/samples 目录");
+            return 2;
+        }
+
+        Console.WriteLine($"样例目录: {dir}");
+        var failed = 0;
+
+        foreach (var exp in Expectations)
+        {
+            var path = Path.Combine(dir, exp.Name);
+            if (!File.Exists(path))
+            {
+                Console.WriteLine($"✗ {exp.Name}: 文件不存在");
+                failed++;
+                continue;
+            }
+
+            var file = new SourceFile(exp.Name, File.ReadAllText(path));
+            var diags = new DiagnosticBag();
+            var tokens = new Lexer(file.Text, diags).Lex();
+            _ = new Parser(tokens, diags).ParseProgram();
+
+            var ok = diags.ErrorCount >= exp.MinErrors && diags.ErrorCount <= exp.MaxErrors;
+            var mark = ok ? "✓" : "✗";
+            Console.WriteLine($"{mark} {exp.Name,-18} errors={diags.ErrorCount,-3} {exp.Note}");
+            if (!ok)
+            {
+                failed++;
+                Console.Error.Write(diags.Render(file));
+            }
+            else if (exp.MaxErrors != 0 && diags.ErrorCount > 0)
+            {
+                // 负向用例：把报错内容打出来，便于人工确认报的是对的东西
+                Console.Error.Write(diags.Render(file));
+            }
+        }
+
+        Console.WriteLine(failed == 0 ? "全部通过" : $"{failed} 个用例失败");
+        return failed == 0 ? 0 : 1;
+    }
+
+    private static string? FindSamplesDir(string? given)
+    {
+        if (given is not null) return Directory.Exists(given) ? Path.GetFullPath(given) : null;
+
+        var candidates = new List<string>();
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null)
+        {
+            candidates.Add(Path.Combine(dir.FullName, "docs", "samples"));
+            dir = dir.Parent;
+        }
+        candidates.Add(Path.Combine(Directory.GetCurrentDirectory(), "docs", "samples"));
+        return candidates.FirstOrDefault(Directory.Exists);
+    }
+
+    // ── 公共 ──────────────────────────────────────────────────────────
+    private static bool TryLoad(string[] args, out SourceFile? file, out DiagnosticBag diags)
+    {
+        file = null;
+        diags = new DiagnosticBag();
+        if (args.Length < 2)
+        {
+            Console.Error.WriteLine($"命令 {args[0]} 需要一个文件参数");
+            return false;
+        }
+        var path = args[1];
+        if (!File.Exists(path))
+        {
+            Console.Error.WriteLine($"文件不存在: {path}");
+            return false;
+        }
+        file = new SourceFile(path, File.ReadAllText(path));
+        return true;
+    }
+
+    private static int Finish(SourceFile file, DiagnosticBag diags)
+    {
+        if (!diags.HasErrors) return 0;
+        Console.Error.Write(diags.Render(file));
+        return 1;
+    }
+}
