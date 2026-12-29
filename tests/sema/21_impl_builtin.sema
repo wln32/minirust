@@ -1,0 +1,34 @@
+Functions (1)
+  [ 0] fn f(n: i32, s: string, b: bool, p: P)
+Structs (1)
+  struct P { #0 v: i32 }
+Traits (4)
+  trait Labeled { slot0 label(self) -> string }
+  trait Len { slot0 len(self) -> i32 }
+  trait Show { slot0 show(self) -> string }
+  trait Twice { slot0 twice(self) -> i32 }
+Impls (5)
+  impl Twice for i32 { twice@slot0 }
+  impl Labeled for i32 { label@slot0 }
+  impl Labeled for string { label@slot0 }
+  impl Show for i32 { show@slot0 }
+  impl Show for P { show@slot0 }
+Methods (3)
+  P -> show@slot0 impl
+  i32 -> label@slot0 impl | show@slot0 impl | twice@slot0 impl
+  string -> label@slot0 impl
+Captured (0)
+== diagnostics ==
+21_impl_builtin.mrs:28:5: warning E0408: i32 的 'show' 已有内建实现（trait Show），这个 impl 会覆盖它
+        fn show(self) -> string {
+        ^~~~~~~~~~~~~~~~~~~~~~~~~
+    提示: 调用点会走你写的这个实现；如果只是想加新方法，换个名字
+21_impl_builtin.mrs:49:13: error E0205: i32 没有方法 'len'
+        let h = n.len()
+                ^~~~~
+21_impl_builtin.mrs:50:15: error E0205: bool 没有方法 'twice'
+        let bad = b.twice()
+                  ^~~~~~~
+21_impl_builtin.mrs:51:16: error E0205: string 没有方法 'twice'
+        let bad2 = s.twice()
+                   ^~~~~~~

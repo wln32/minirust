@@ -150,20 +150,15 @@ public sealed class DeclCollector
             return;
         }
 
-        if (!_tables.Structs.TryGetValue(im.TypeName, out var type))
-        {
-            _diags.Error(DiagnosticCodes.UndefinedType,
-                $"未定义的类型 '{im.TypeName}'", im.Span,
-                "impl 的目标必须是已声明的 struct（基础类型暂时还不能 impl）");
-            return;
-        }
+        var type = ResolveImplTarget(im);
+        if (type is null) return;
 
         foreach (var existing in _tables.Impls)
         {
-            if (ReferenceEquals(existing.Trait, trait) && ReferenceEquals(existing.Type, type))
+            if (ReferenceEquals(existing.Trait, trait) && existing.TargetType.Equals(type))
             {
                 _diags.Error(DiagnosticCodes.DuplicateImpl,
-                    $"重复的 impl：'{trait.Name}' 已经为 '{type.Name}' 实现过了", im.Span);
+                    $"重复的 impl：'{trait.Name}' 已经为 '{TyDisplay.Print(type)}' 实现过了", im.Span);
                 return;
             }
         }
@@ -192,7 +187,7 @@ public sealed class DeclCollector
                 @params: BuildParams(fn.Params),
                 hasDefaultBody: false)
             {
-                OwnerType = type,
+                OwnerType = (type as TyStruct)?.Sym,      // 基础类型的 impl 没有符号
                 ImplFn = fn,
                 Slot = declared?.Slot ?? -1,
             };
@@ -200,6 +195,32 @@ public sealed class DeclCollector
         }
 
         _tables.Impls.Add(new ImplSymbol(trait, type, methods, im.Span) { Ast = im });
+    }
+
+    /// <summary>
+    /// impl 的目标类型：struct 名，或基础类型关键字（u8 / i32 / i64 / f64 / string / bool）。
+    /// 基础类型没有符号，所以这里直接给出 Ty —— MethodsByType 按 Ty 作键，两边对得上。
+    /// </summary>
+    private Ty? ResolveImplTarget(ImplDecl im)
+    {
+        Ty? primitive = im.TypeName switch
+        {
+            "u8" => new TyU8(),
+            "i32" => new TyI32(),
+            "i64" => new TyI64(),
+            "f64" => new TyF64(),
+            "string" => new TyString(),
+            "bool" => new TyBool(),
+            _ => null,
+        };
+        if (primitive is not null) return primitive;
+
+        if (_tables.Structs.TryGetValue(im.TypeName, out var st)) return new TyStruct(st);
+
+        _diags.Error(DiagnosticCodes.UndefinedType,
+            $"未定义的类型 '{im.TypeName}'", im.Span,
+            "impl 的目标必须是已声明的 struct，或基础类型 u8 / i32 / i64 / f64 / string / bool");
+        return null;
     }
 
     // ── 小工具 ────────────────────────────────────────────────────────

@@ -39,7 +39,7 @@ public static class SemaDump
         foreach (var im in t.Impls)
         {
             var ms = im.Methods.Select(m => m.Slot >= 0 ? $"{m.Name}@slot{m.Slot}" : $"{m.Name}@?");
-            sb.Append($"  impl {im.Trait.Name} for {im.Type.Name} {{ {string.Join(", ", ms)} }}" + "\n");
+            sb.Append($"  impl {im.Trait.Name} for {TyDisplay.Print(im.TargetType)} {{ {string.Join(", ", ms)} }}" + "\n");
         }
 
         sb.Append($"Methods ({t.MethodsByType.Count})" + "\n");

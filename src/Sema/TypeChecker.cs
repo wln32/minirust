@@ -82,9 +82,9 @@ public sealed class TypeChecker
             foreach (var m in im.Methods)
             {
                 if (m.ImplFn is null) continue;   // 用 trait 默认实现，body 在 trait 那边
-                Begin($"impl {im.Trait.Name} for {im.Type.Name} 的方法 '{m.Name}'", m.ReturnType);
+                Begin($"impl {im.Trait.Name} for {TyDisplay.Print(im.TargetType)} 的方法 '{m.Name}'", m.ReturnType);
                 PushScope();
-                if (m.HasSelf) DeclareLocal("self", new TyStruct(im.Type), m.DeclSpan);
+                if (m.HasSelf) DeclareLocal("self", im.TargetType, m.DeclSpan);
                 foreach (var p in m.Params) DeclareLocal(p.Name, p.Type, p.DeclSpan);
                 CheckBlock(m.ImplFn.Body);
                 PopScope();

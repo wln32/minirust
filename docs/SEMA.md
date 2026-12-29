@@ -62,7 +62,8 @@ Pass 5  SemaDriver       串起来，产出 TypedAst + 诊断
 - **重复定义时保留先声明的那个**、跳过后来者，这样字段下标与虚表槽位保持连续（不然下标会出现空洞）。
 - **Slot 的两种来源**：trait 方法声明侧 `Slot` = 声明下标；impl 侧方法**沿用**它要覆盖的 trait 方法的 `Slot`，trait 里没有这个方法时留 `-1`（由 Pass 2 报 E0402）。
 - **`self` 不算普通形参**：`ParamSymbol` 列表里跳过它，首参是不是 self 用 `HasSelf` 另记。（语法层用 `Param.Type == null` 表示 self。）自由函数里出现 self 由 Pass 2 报错，Pass 0 只负责跳过。
-- **impl 的目标必须是已声明的 struct**：`impl X for f64` 在语法层就过不去（`f64` 是关键字，`ParseImplDecl` 要的是 `Ident`），所以 D8「能否给基础类型 impl」目前不用管。
+- **impl 的目标可以是 struct，也可以是基础类型**（v0.9 起，按 D8）：`impl Twice for i32`、`impl Labeled for string` 都合法。目标只用名字或基础类型关键字，**不接受 `[T]` / `fn(..)` 这类复合类型**（要支持得让 `ParseImplDecl` 改成解析完整类型）。
+- 基础类型没有符号，所以 `ImplSymbol.TargetType` 存的是 **Ty** 而不是 `StructSymbol` —— 和 `MethodsByType` 按 Ty 作键是同一个理由；`ImplSymbol.Struct` 只在目标是 struct 时有值。
 - **Pass 0 完全不解析类型**：`ParamSymbol.Type / FieldSymbol.Type` 还是 `TyError`，`ReturnType` 还是 null，一律 Pass 1 回填。
 - **调试命令**：`minirust decls <file.mrs>` 打印四张表（含 id、字段下标、虚表槽位、解析后的类型、方法表）。
 - **内建 trait 在 Pass 0 一开始就注册**（`Prelude.RegisterTraits`，幂等）：所以 `impl Show for Point` 能解析到 Show；用户自己写 `trait Show` 会按重名报 E0206。
@@ -315,7 +316,7 @@ CLI：`minirust check` 升级为 词法+语法+语义；建议再加 `minirust t
 | **D5** ✅已定 | `[T; 0]` 零长数组 | ★ 允许（`[0.0; 0]` 是唯一的"空"来源） | 禁止 |
 | **D6** ✅已定 | 同一类型多个 impl 提供同名方法 | ★ 报歧义错误 | 后定义覆盖 |
 | **D7** ✅已定 | 语句位置允许哪些表达式 | **只允许赋值与调用**（裸 `a + b` → E0313） | — |
-| **D8** ✅已定 | 能给基础类型 impl 吗 | ★ 允许（prelude 的内建 impl 就是这个形态） | 只允许 struct |
+| **D8** ✅已定（v0.9 落地） | 能给基础类型 impl 吗 | **允许**：`impl Twice for i32` / `impl Labeled for string`。目标可以是 struct 名或 6 个基础类型关键字（复合类型暂不支持） | — |
 
 > **D1 已定（v0.5）：暂时内建。** `Prelude` 里注册 trait `Show { fn show(self) -> string }` 与 `Len { fn len(self) -> i32 }`；内建实现**不建 ImplSymbol**，而是按类型形状判定（`show` ← u8/i32/i64/f64/bool/string；`len` ← string / [T] / [T; N]），入口是 `Prelude.TryBuiltinMethod`。等模块系统落地，把这块搬进 `prelude.mrs` 即可，方法解析路径不用改。
 >

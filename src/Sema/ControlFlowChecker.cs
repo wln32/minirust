@@ -53,7 +53,7 @@ public sealed class ControlFlowChecker
             {
                 if (m.ImplFn is null) continue;        // 用 trait 的默认实现，body 在 trait 那边查过了
                 CheckBody(m.ImplFn.Body, m.ReturnType,
-                    $"impl {im.Trait.Name} for {im.Type.Name} 的方法 '{m.Name}'");
+                    $"impl {im.Trait.Name} for {TyDisplay.Print(im.TargetType)} 的方法 '{m.Name}'");
             }
         }
     }

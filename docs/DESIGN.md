@@ -140,7 +140,9 @@ fieldDecl    = IDENT ":" type [ ";" ] ;      (* 分隔符只有 ';'：显式写�
 traitDecl    = "trait" IDENT "{" { traitItem } "}" ;
 traitItem    = fnSig [ block ] [ ";" ] ;     (* 无 body = 必须由 impl 提供；有 body = 默认实现 *)
 
-implDecl     = "impl" IDENT "for" IDENT "{" { fnDecl } "}" ;
+implDecl     = "impl" IDENT "for" implTarget "{" { fnDecl } "}" ;
+implTarget   = IDENT | "u8" | "i32" | "i64" | "f64" | "string" | "bool" ;
+                                             (* 目标可以是 struct 名，也可以是基础类型 *)
                                              (* 第一个 IDENT = trait，第二个 = 具体类型 *)
 
 (* ---- 类型 ---- *)

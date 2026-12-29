@@ -196,20 +196,29 @@ public sealed class MethodSymbol
 public sealed class ImplSymbol
 {
     public TraitSymbol Trait { get; }
-    public StructSymbol Type { get; }
+
+    /// <summary>
+    /// impl 的目标类型。可以是 struct（TyStruct），也可以是**基础类型**（TyI32 / TyString …），
+    /// 所以用 Ty 而不是 StructSymbol —— 和 MethodsByType 用 Ty 作键是同一个理由。
+    /// </summary>
+    public Ty TargetType { get; }
+
+    /// <summary>目标是 struct 时的便捷取值；基础类型的 impl 为 null。</summary>
+    public StructSymbol? Struct => (TargetType as TyStruct)?.Sym;
+
     public IReadOnlyList<MethodSymbol> Methods { get; }
     public SourceSpan Span { get; }
     public ImplDecl? Ast { get; set; }
 
-    public ImplSymbol(TraitSymbol trait, StructSymbol type, IReadOnlyList<MethodSymbol> methods, SourceSpan span)
+    public ImplSymbol(TraitSymbol trait, Ty targetType, IReadOnlyList<MethodSymbol> methods, SourceSpan span)
     {
         Trait = trait;
-        Type = type;
+        TargetType = targetType;
         Methods = methods;
         Span = span;
     }
 
-    public override string ToString() => $"impl {Trait.Name} for {Type.Name}";
+    public override string ToString() => $"impl {Trait.Name} for {TyDisplay.Print(TargetType)}";
 }
 
 /// <summary>一条"某函数里的某局部变量被闭包捕获"的记录（Pass 3 产出）。</summary>

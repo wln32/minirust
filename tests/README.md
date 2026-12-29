@@ -58,7 +58,7 @@ minirust test tests      # 显式指定目录
 | `06_struct_lit_in_condition.mrs` | 条件位置里 struct 字面量必须加括号（解析成功路径） |
 | `07_errors.mrs` | 4 类语法错误 + 恢复后 AST：ASI 陷阱、`for` 缺 cond、`a[1..=]`、`a[]` |
 
-### sema/（20）—— Pass 0 + 1 + 2 + 3 + 4，测报错是否准确
+### sema/（21）—— Pass 0 + 1 + 2 + 3 + 4，测报错是否准确
 | 文件 | 覆盖 |
 |---|---|
 | `01_ok.mrs` | 四张表 + 方法表全对：函数 id、字段下标、虚表槽位、默认实现走 trait 侧、内建 trait 已注册 |
@@ -80,4 +80,5 @@ minirust test tests      # 显式指定目录
 | `17_statements.mrs` | D7：E0313 裸表达式、E0306 非 lvalue、E0308 条件非 bool、E0301 赋值不符、复合赋值 |
 | `18_is_as.mrs` | 数值互转、显式装箱 `p as dyn Shape`、向下转型、E0301 未实现 trait 的转型、E0309 非引用类型 is |
 | `19_closures.mrs` | 闭包类型、闭包赋给 fn 类型、E0301 闭包签名不符、E0310 无返回值闭包、struct 里存闭包再调用；黄金文件里有 `Captured (1)` 段锁住捕获标记 |
+| `21_impl_builtin.mrs` | **给基础类型 impl**：`impl Twice for i32` / `impl Labeled for string` 可用并可调用；方法表按 Ty 作键（`i32 -> ...`）；覆盖内建方法时 **warning E0408**；E0205（i32 没有 len / bool·string 没有 twice） |
 | `20_control_flow.mrs` | Pass 4：E0501 缺 return（函数 / impl 方法 / trait 默认实现 / 空函数体 / 死循环保守报错）、E0502 break 在循环外、E0503 continue 在循环外、E0504 标签不是 for、E0208 未知标签、**E0505 不可达语句（warning）** |

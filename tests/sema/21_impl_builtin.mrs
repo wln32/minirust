@@ -1,0 +1,52 @@
+trait Twice {
+    fn twice(self) -> i32
+}
+
+trait Labeled {
+    fn label(self) -> string
+}
+
+impl Twice for i32 {
+    fn twice(self) -> i32 {
+        return self + self
+    }
+}
+
+impl Labeled for i32 {
+    fn label(self) -> string {
+        return "int"
+    }
+}
+
+impl Labeled for string {
+    fn label(self) -> string {
+        return "str"
+    }
+}
+
+impl Show for i32 {
+    fn show(self) -> string {
+        return "I32"
+    }
+}
+
+struct P {
+    v: i32
+}
+
+impl Show for P {
+    fn show(self) -> string {
+        return "p"
+    }
+}
+
+fn f(n: i32, s: string, b: bool, p: P) {
+    let a = n.twice()
+    let c = n.label()
+    let d = s.label()
+    let e = n.show()
+    let g = p.show()
+    let h = n.len()
+    let bad = b.twice()
+    let bad2 = s.twice()
+}

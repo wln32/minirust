@@ -57,18 +57,16 @@ public sealed class SemaTables
     public bool TypeNameTaken(string name)
         => Structs.ContainsKey(name) || Traits.ContainsKey(name);
 
-    public IEnumerable<ImplSymbol> ImplsOf(StructSymbol type)
-        => Impls.Where(i => ReferenceEquals(i.Type, type));
+    public IEnumerable<ImplSymbol> ImplsOf(StructSymbol type) => ImplsOf(new TyStruct(type));
 
-    /// <summary>按类型取 impl：只有 TyStruct 才有 impl，其他类型返回空。</summary>
+    /// <summary>按类型取 impl。struct 与基础类型都走这里（Ty 有结构相等）。</summary>
     public IEnumerable<ImplSymbol> ImplsOf(Ty type)
-        => type is TyStruct s ? ImplsOf(s.Sym) : Enumerable.Empty<ImplSymbol>();
+        => Impls.Where(i => i.TargetType.Equals(type));
 
-    public bool Implements(StructSymbol type, TraitSymbol trait)
-        => Impls.Any(i => ReferenceEquals(i.Type, type) && ReferenceEquals(i.Trait, trait));
+    public bool Implements(StructSymbol type, TraitSymbol trait) => Implements(new TyStruct(type), trait);
 
     public bool Implements(Ty type, TraitSymbol trait)
-        => type is TyStruct s && Implements(s.Sym, trait);
+        => Impls.Any(i => i.TargetType.Equals(type) && ReferenceEquals(i.Trait, trait));
 
     /// <summary>取某类型的可用方法（Pass 2 之后才有结果）。</summary>
     public MethodSymbol? LookupMethod(Ty type, string name)
