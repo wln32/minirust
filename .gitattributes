@@ -4,6 +4,13 @@
 * text=auto
 
 ###############################################################################
+# MiniRust：黄金文件（*.token / *.ast / *.sema）是逐字节比较的期望输出。
+# 钉死 LF，避免不同机器或编辑器（VS 默认存 CRLF）导致黄金测试误报。
+# 另外 GoldenTests 比较前也会把 CRLF 折成 LF，双保险。
+###############################################################################
+* text=auto eol=lf
+
+###############################################################################
 # Set default behavior for command prompt diff.
 #
 # This is need for earlier builds of msysgit that does not have it on by

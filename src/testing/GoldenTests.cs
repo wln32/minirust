@@ -63,7 +63,7 @@ public static class GoldenTests
 
                 if (update)
                 {
-                    File.WriteAllText(goldenPath, actual);
+                    File.WriteAllText(goldenPath, actual);   // 一律写 LF
                     written++;
                     Console.WriteLine($"  ↻ {baseName}{ext}");
                     continue;
@@ -76,7 +76,9 @@ public static class GoldenTests
                     continue;
                 }
 
-                var expected = File.ReadAllText(goldenPath);
+                // 两侧统一行尾再比：黄金文件被 VS / git 存成 CRLF 时不该误报
+                var expected = Normalize(File.ReadAllText(goldenPath));
+                actual = Normalize(actual);
                 if (expected == actual)
                 {
                     pass++;
@@ -144,6 +146,9 @@ public static class GoldenTests
     }
 
     // ── 失败时打印第一处差异 ──────────────────────────────────────────
+
+    /// <summary>把 CRLF 折成 LF。只影响行尾，内容仍是逐字符比较。</summary>
+    private static string Normalize(string text) => text.Replace("\r\n", "\n");
 
     private static void PrintDiff(string expected, string actual)
     {

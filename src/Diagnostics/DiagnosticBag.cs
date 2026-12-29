@@ -32,12 +32,14 @@ public sealed class DiagnosticBag
             var (line, col) = file.Position(d.Span.Start);
             var lineText = file.LineText(line);
             var level = d.Severity == Severity.Error ? "error" : "warning";
-            sb.AppendLine($"{file.Path}:{line}:{col}: {level} {d.Code}: {d.Message}");
-            sb.AppendLine($"    {lineText}");
+            // 用显式 '\n' 而不是 AppendLine：AppendLine 在 Windows 上是 CRLF，
+            // 会让黄金文件混入两种行尾、并且跨平台不一致。
+            sb.Append($"{file.Path}:{line}:{col}: {level} {d.Code}: {d.Message}\n");
+            sb.Append($"    {lineText}\n");
             var caretCol = Math.Clamp(col - 1, 0, lineText.Length);
             var caretLen = Math.Max(1, Math.Min(d.Span.Length, lineText.Length - caretCol));
-            sb.AppendLine("    " + new string(' ', caretCol) + "^" + new string('~', caretLen - 1));
-            if (d.Hint is not null) sb.AppendLine($"    提示: {d.Hint}");
+            sb.Append("    " + new string(' ', caretCol) + "^" + new string('~', caretLen - 1) + "\n");
+            if (d.Hint is not null) sb.Append($"    提示: {d.Hint}\n");
         }
         return sb.ToString();
     }

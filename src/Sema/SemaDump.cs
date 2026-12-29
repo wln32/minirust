@@ -13,42 +13,42 @@ public static class SemaDump
     {
         var sb = new StringBuilder();
 
-        sb.AppendLine($"Functions ({t.Functions.Count})");
+        sb.Append($"Functions ({t.Functions.Count})" + "\n");
         foreach (var f in t.Functions.Values.OrderBy(f => f.Id))
         {
             var ps = f.Params.Select(p => $"{p.Name}: {TyDisplay.Print(p.Type)}");
             var ret = f.ReturnType is null ? "" : $" -> {TyDisplay.Print(f.ReturnType)}";
-            sb.AppendLine($"  [{f.Id,2}] fn {f.Name}({string.Join(", ", ps)}){ret}");
+            sb.Append($"  [{f.Id,2}] fn {f.Name}({string.Join(", ", ps)}){ret}" + "\n");
         }
 
-        sb.AppendLine($"Structs ({t.Structs.Count})");
+        sb.Append($"Structs ({t.Structs.Count})" + "\n");
         foreach (var s in t.Structs.Values.OrderBy(s => s.Name, StringComparer.Ordinal))
         {
             var fields = s.Fields.Select(f => $"#{f.Index} {f.Name}: {TyDisplay.Print(f.Type)}");
-            sb.AppendLine($"  struct {s.Name} {{ {string.Join("; ", fields)} }}");
+            sb.Append($"  struct {s.Name} {{ {string.Join("; ", fields)} }}" + "\n");
         }
 
-        sb.AppendLine($"Traits ({t.Traits.Count})");
+        sb.Append($"Traits ({t.Traits.Count})" + "\n");
         foreach (var tr in t.Traits.Values.OrderBy(tr => tr.Name, StringComparer.Ordinal))
         {
             var ms = tr.Methods.Select(Describe);
-            sb.AppendLine($"  trait {tr.Name} {{ {string.Join(" | ", ms)} }}");
+            sb.Append($"  trait {tr.Name} {{ {string.Join(" | ", ms)} }}" + "\n");
         }
 
-        sb.AppendLine($"Impls ({t.Impls.Count})");
+        sb.Append($"Impls ({t.Impls.Count})" + "\n");
         foreach (var im in t.Impls)
         {
             var ms = im.Methods.Select(m => m.Slot >= 0 ? $"{m.Name}@slot{m.Slot}" : $"{m.Name}@?");
-            sb.AppendLine($"  impl {im.Trait.Name} for {im.Type.Name} {{ {string.Join(", ", ms)} }}");
+            sb.Append($"  impl {im.Trait.Name} for {im.Type.Name} {{ {string.Join(", ", ms)} }}" + "\n");
         }
 
-        sb.AppendLine($"Methods ({t.MethodsByType.Count})");
+        sb.Append($"Methods ({t.MethodsByType.Count})" + "\n");
         foreach (var kv in t.MethodsByType.OrderBy(k => TyDisplay.Print(k.Key), StringComparer.Ordinal))
         {
             var entries = kv.Value
                 .OrderBy(e => e.Key, StringComparer.Ordinal)
                 .Select(e => $"{e.Key}@slot{e.Value.Slot}{(e.Value.ImplFn is null ? " default" : " impl")}");
-            sb.AppendLine($"  {TyDisplay.Print(kv.Key)} -> {string.Join(" | ", entries)}");
+            sb.Append($"  {TyDisplay.Print(kv.Key)} -> {string.Join(" | ", entries)}" + "\n");
         }
 
         return sb.ToString();
