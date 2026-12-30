@@ -10,6 +10,7 @@ Impls (1)
   impl T for A { m@slot0 }
 Methods (1)
   A -> m@slot0 impl
+Captured (0)
 == diagnostics ==
 02_duplicates.mrs:4:1: error E0206: 重复定义函数 'foo'
     fn foo() {
