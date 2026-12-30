@@ -654,7 +654,19 @@ public sealed class TypeChecker
             case FieldExpr fe:
                 return CheckField(fe) ?? new TyError();
             case IndexExpr ix:
-                return CheckIndex(ix) ?? new TyError();
+            {
+                var elemType = CheckIndex(ix) ?? new TyError();
+
+                // string 是不可变引用：s[i] 只能读，不能当赋值目标
+                if (elemType is not TyError && _ann.TyOf(ix.Receiver) is TyString)
+                {
+                    return Error(DiagnosticCodes.NotAnLValue,
+                        "string 是不可变的，不能给 s[i] 赋值", ix.Span,
+                        "要改内容请用数组 / 切片，或者拼出一个新字符串");
+                }
+
+                return elemType;
+            }
             default:
                 return Error(DiagnosticCodes.NotAnLValue,
                     "赋值目标必须是变量、字段或下标", target.Span,

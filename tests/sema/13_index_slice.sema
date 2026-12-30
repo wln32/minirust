@@ -1,5 +1,6 @@
-Functions (1)
+Functions (2)
   [ 0] fn f(s: string, a: [i32; 5], b: [i32], t: bool)
+  [ 1] fn g(s: string, a: [i32; 5], b: [i32])
 Structs (0)
 Traits (2)
   trait Len { slot0 len(self) -> i32 }
@@ -25,3 +26,11 @@ Captured (0)
 13_index_slice.mrs:13:15: error E0305: 切片端点必须是整数类型，这里是 bool
         let q = s[true..2]
                   ^~~~
+13_index_slice.mrs:20:5: error E0306: string 是不可变的，不能给 s[i] 赋值
+        s[0] = 'a'
+        ^~~~
+    提示: 要改内容请用数组 / 切片，或者拼出一个新字符串
+13_index_slice.mrs:21:5: error E0306: string 是不可变的，不能给 s[i] 赋值
+        s[1] = 97
+        ^~~~
+    提示: 要改内容请用数组 / 切片，或者拼出一个新字符串

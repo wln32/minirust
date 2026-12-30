@@ -315,6 +315,7 @@ _nextSlot              ← 槽号分配器
 
 **赋值 `lhs = rhs`**：
 - `lhs` 必须是 lvalue，仅限三种：`IdentExpr`（局部变量）、`FieldExpr`（字段）、`IndexExpr`（下标）。加括号的 `(x) = 1` **不算** lvalue → E0306
+- **`string` 的下标不是 lvalue**：`s[i]` 只能读。`s[0] = 'a'` → **E0306**「string 是不可变的，不能给 s[i] 赋值」（`string` 是不可变引用；数组/切片的下标可以赋值）。`s[0..2] = x` 本来就因为 `SliceExpr` 不在 lvalue 三种里而报 E0306
 - `rhs` 的期望类型 = `lhs` 的类型，不一致 → E0301/E0302
 - `AssignExpr` 没有类型（不是值），所以它只能出现在语句位置和 `for` 的 post 位置（语法层已保证）
 - **复合赋值** `a op= b`：要求 `a`、`b` 同类型，且该类型支持 `op`（按 §7 的表判：`+=` 对 string 也合法＝拼接；`<<=`/`>>=` 的右操作数可以是任意整数类型）
