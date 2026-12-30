@@ -1,4 +1,5 @@
 using MiniRust.Diagnostics;
+using MiniRust.Interp;
 using MiniRust.Sema;
 using MiniRust.Syntax;
 using MiniRust.Testing;
@@ -20,6 +21,7 @@ internal static class Cli
             "check" => RunCheck(args),
             "decls" => RunDecls(args),
             "typed" => RunTyped(args),
+            "run" => RunProgram(args),
             "test" => RunGoldenTest(args),
             "selftest" => RunSelfTest(args),
             "help" or "-h" or "--help" => Help(),
@@ -29,7 +31,7 @@ internal static class Cli
 
     private static void Usage()
     {
-        Console.Error.WriteLine("用法: minirust <tokens|ast|check|decls|typed|test|selftest> <文件.mrs>");
+        Console.Error.WriteLine("用法: minirust <tokens|ast|check|decls|typed|run|test|selftest> <文件.mrs>");
         Console.Error.WriteLine("      minirust help   查看详细说明");
     }
 
@@ -43,10 +45,12 @@ internal static class Cli
               minirust check  <file.mrs>   词法 + 语法 + 语义 全跑，报告诊断
               minirust decls  <file.mrs>   同 check，另外打印符号表（函数/结构体/trait/impl/方法/捕获）
               minirust typed  <file.mrs>   同 check，另外打印语义标注（名字 span + 每个节点的 Ty / Resolved）
-              minirust test   [目录]       黄金文件差分测试（tests/ 下 lexer/parser/sema 三阶段）；--update 重写黄金文件
+              minirust run    <file.mrs>   编译并运行（要求有 fn main()；退出码 0 / 101 panic）
+              minirust test   [目录]       黄金文件差分测试（tests/ 下 lexer/parser/sema/typed/run）；--update 重写黄金文件
               minirust selftest [目录]     用 docs/samples 的样例做回归（同样跑完整语义）
 
             文档：docs/DESIGN.md（语言设计）· docs/SEMA.md（Pass 0-4 实现）· docs/TYPECHECK.md（Pass 3 规则）
+                  docs/INTERP.md（解释器设计 + 运行时语义）
             样例：docs/samples/*.mrs        黄金语料：tests/（说明见 tests/README.md）
             """);
         return 0;
@@ -139,6 +143,53 @@ internal static class Cli
         var annotations = SemaPipeline.Run(tables, program, diags);   // Pass 0-4
         Console.Write(TypedDump.Print(program, annotations));
         return Finish(file, diags);
+    }
+
+    // ── run（编译 + 运行；解释器自己的实现见 src/interp/Interpreter.cs）─────
+    private static int RunProgram(string[] args)
+    {
+        if (!TryLoad(args, out var file, out var diags)) return 2;
+        var tokens = new Lexer(file!.Text, diags).Lex();
+        var program = new Parser(tokens, diags).ParseProgram();
+
+        var tables = new SemaTables();
+        var annotations = SemaPipeline.Run(tables, program, diags);   // Pass 0-4
+
+        if (diags.HasErrors)
+        {
+            Console.Error.Write(diags.Render(file));
+            Console.Error.WriteLine($"✗ {file.Path}: {diags.ErrorCount} 个错误，不运行");
+            return 1;
+        }
+        if (diags.WarningCount > 0) Console.Error.Write(diags.Render(file));
+
+        // 入口校验：只在 run 这里要求 main（lexer/parser/sema/check 都不要求）
+        if (!tables.Functions.TryGetValue("main", out var main))
+        {
+            Console.Error.WriteLine($"error: {file.Path} 里没有入口函数 fn main()");
+            return 1;
+        }
+        if (main.Params.Count != 0)
+        {
+            Console.Error.WriteLine($"error: 入口 main 不能有参数（现在有 {main.Params.Count} 个）");
+            return 1;
+        }
+        if (main.ReturnType is not null)
+        {
+            Console.Error.WriteLine("error: 入口 main 不能有返回类型（本语言没有 unit 类型，main 必须是 fn main()）");
+            return 1;
+        }
+
+        try
+        {
+            return new Interpreter(tables, annotations, program, file, main, Console.Out, Console.Error)
+                .RunMain();
+        }
+        catch (NotImplementedException e)
+        {
+            Console.Error.WriteLine("error: " + e.Message);
+            return 2;
+        }
     }
 
     // ── test（黄金文件差分测试）────────────────────────────────────────

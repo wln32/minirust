@@ -1,5 +1,6 @@
 using System.Text;
 using MiniRust.Diagnostics;
+using MiniRust.Interp;
 using MiniRust.Sema;
 using MiniRust.Syntax;
 
@@ -27,6 +28,7 @@ public static class GoldenTests
         ("parser", ".ast", "语法 AST"),
         ("sema", ".sema", "语义 Pass 0-4：符号表 + 诊断"),
         ("typed", ".typed", "语义标注：名字 span + 每个节点的 Ty / Resolved"),
+        ("run", ".run", "运行：stdout + stderr + 退出码（需要解释器实现）"),
     };
 
     public static int Run(string? dir, bool update)
@@ -138,12 +140,45 @@ public static class GoldenTests
                 break;
             }
 
-            default:   // typed —— 语义标注（名字 span + 每个节点的 Ty / Resolved）
+            case "typed":   // 语义标注（名字 span + 每个节点的 Ty / Resolved）
             {
                 var program = new Parser(tokens, diags).ParseProgram();
                 var tables = new SemaTables();
                 var annotations = SemaPipeline.Run(tables, program, diags);
                 body = TypedDump.Print(program, annotations);
+                break;
+            }
+
+            default:   // run —— 跑起来，记 stdout / stderr / 退出码
+            {
+                var program = new Parser(tokens, diags).ParseProgram();
+                var tables = new SemaTables();
+                var annotations = SemaPipeline.Run(tables, program, diags);
+
+                var outW = new StringWriter();
+                var errW = new StringWriter();
+                var exit = 1;
+
+                if (!tables.Functions.TryGetValue("main", out var main))
+                {
+                    errW.WriteLine("error: 没有入口函数 fn main()");
+                }
+                else
+                {
+                    try
+                    {
+                        exit = new Interpreter(tables, annotations, program, file, main, outW, errW).RunMain();
+                    }
+                    catch (NotImplementedException e)
+                    {
+                        errW.WriteLine("error: " + e.Message);
+                        exit = 2;
+                    }
+                }
+
+                body = "== stdout ==" + NL + Text(outW)
+                     + "== stderr ==" + NL + Text(errW)
+                     + "== exit ==" + NL + exit + NL;
                 break;
             }
         }
@@ -157,6 +192,17 @@ public static class GoldenTests
     }
 
     // ── 失败时打印第一处差异 ──────────────────────────────────────────
+
+    /// <summary>换行。黄金文件一律 LF（见 .gitattributes）。</summary>
+    private const string NL = "\n";
+
+    /// <summary>捕获到的流内容；空就写 (none)。</summary>
+    private static string Text(StringWriter w)
+    {
+        var s = w.ToString();
+        if (s.Length == 0) return "(none)" + NL;
+        return s.EndsWith('\n') ? s : s + NL;
+    }
 
     /// <summary>把 CRLF 折成 LF。只影响行尾，内容仍是逐字符比较。</summary>
     private static string Normalize(string text) => text.Replace("\r\n", "\n");

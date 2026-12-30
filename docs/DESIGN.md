@@ -434,12 +434,14 @@ minirust ast    <file.mrs>     # 打印 AST 缩进树
 ### 11.1 命令
 
 ```
-minirust tokens <file.mrs>    # token 流；ASI 产生的虚拟分号打印为 ; ⟨自动分号⟩
+minirust tokens <file.mrs>    # token 流 + 注释区间；ASI 产生的虚拟分号打印为 ; ⟨自动分号⟩
 minirust ast    <file.mrs>    # AST 缩进树
-minirust check  <file.mrs>    # 词法+语法检查，成功打印 token 数与顶层声明数
-minirust decls  <file.mrs>    # 词法+语法+Pass 0，打印四张符号表
-minirust test   [目录]        # 黄金文件差分测试（tests/ 三阶段）；--update 重写黄金文件
-minirust selftest [目录]      # 用 docs/samples 做回归
+minirust check  <file.mrs>    # 词法 + 语法 + 语义 全跑，报告诊断
+minirust decls  <file.mrs>    # 同 check，另打印符号表（四张表 + 方法表 + 捕获）
+minirust typed  <file.mrs>    # 同 check，另打印语义标注（名字 span + 每个节点的 Ty / Resolved）
+minirust run    <file.mrs>    # 编译并运行（**只有它要求 fn main()**；退出码 0 / 101 panic）
+minirust test   [目录]        # 黄金文件差分测试（tests/ 五阶段）；--update 重写黄金文件
+minirust selftest [目录]      # 用 docs/samples 做回归（含逐条断言）
 ```
 退出码：0 成功 / 1 有诊断 / 2 用法或文件错误。
 

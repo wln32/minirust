@@ -294,21 +294,28 @@ note: 设 MINIRUST_BACKTRACE=1 可打印调用栈（可选实现）
 
 ---
 
-## 12. `run` 命令
+## 12. `run` 命令（✅ 已落地）
 
 ```text
 minirust run <file.mrs>
    词法 → 语法 → 语义（Pass 0-4）
    有错 → 打诊断、退出码 1，不跑
-   找到 main（要求 0 形参、无返回类型）→ Invoke
-   没有 main → 报错退出码 1
+   入口校验（只在 run 这里做，lexer/parser/sema/check 都不要求 main）：
+       没有 fn main()            → "error: ... 里没有入口函数 fn main()"，退出码 1
+       main 带形参               → "error: 入口 main 不能有参数（现在有 N 个）"，退出码 1
+       main 有返回类型           → "error: 入口 main 不能有返回类型（本语言没有 unit 类型…）"，退出码 1
+   → new Interpreter(tables, annotations, program, file, main, Console.Out, Console.Error).RunMain()
 ```
+
+**解释器本体留给使用者实现**：`src/interp/Interpreter.cs` 是骨架（构造函数收好 6 样输入 + `RunMain()` 抛 `NotImplementedException`）。
+约定写在那个文件的注释里：进到这里时语义已全通过（`Resolved` / `Ty` 一定有值，不用再校验）、
+程序输出写 `Stdout`、运行时错写 `Stderr`、`RunMain` 返回进程退出码（0 / 101）。
 
 ---
 
-## 13. 黄金测试：`tests/run/`（第 5 个阶段）
+## 13. 黄金测试：`tests/run/`（第 5 个阶段，✅ 已接好）
 
-`tests/run/X.mrs → X.run`，沿用现有 `GoldenTests` 的格式：
+`tests/run/X.mrs → X.run`，沿用现有 `GoldenTests` 的格式（`GoldenTests` 里的 `run` 阶段已写好；目录不存在时自动跳过）：
 
 ```text
 == stdout ==

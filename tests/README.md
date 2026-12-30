@@ -8,6 +8,7 @@ tests/lexer/X.mrs   ->  X.token   词法：token 流 + 注释区间
 tests/parser/X.mrs  ->  X.ast     语法：AST 缩进树（含错误恢复后的形状）
 tests/sema/X.mrs    ->  X.sema    语义 Pass 0-4：符号表 / 方法表 / 捕获 + 诊断
 tests/typed/X.mrs   ->  X.typed   语义标注：名字 span + 每个节点的 Ty / Resolved
+tests/run/X.mrs     ->  X.run     运行：stdout + stderr + 退出码（**解释器实现之后**才能加，现在 tests/run/ 不存在）
 ```
 
 `.typed` 的 `== names ==` 段覆盖**所有**名字 token 自己的 span：
