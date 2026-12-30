@@ -5,7 +5,23 @@
   ImplDecl       T            [65..66]
   ImplFn         m            [82..83]
   FnDecl         f            [133..134]
-== annotations (37) ==
+  DynTypeRef     T            [182..183]
+  LetStmt        x            [210..211]
+  LetStmt        y            [227..228]
+  LetStmt        z            [247..248]
+  LetStmt        w            [264..265]
+  LetStmt        c            [284..285]
+  LetStmt        e            [305..306]
+  LetStmt        q            [324..325]
+  LetStmt        lit          [343..346]
+  LetStmt        builtin      [368..375]
+  ContinueLabel  outer        [438..443]
+  BreakLabel     outer        [468..473]
+  LetStmt        d2           [488..490]
+  DynTypeRef     T            [496..497]
+  LetStmt        e2           [510..512]
+  DynTypeRef     T            [525..526]
+== annotations (42) ==
   [  114..  118] Self           ty=P                self
   [  114..  120] Field          ty=i32              field v#0 name=[119..120]
   [  206..  223] Let            ty=-                local x@slot6 name=[210..211]
@@ -42,6 +58,13 @@
   [  378..  379] Ident          ty=[i32; 4]         local a@slot0
   [  378..  383] Field          ty=fn() -> i32      method len (builtin) name=[380..383]
   [  378..  385] Call           ty=i32              method len (builtin)
-  [  440..  441] Ident          ty=i32              local x@slot6
+  [  484..  506] Let            ty=-                local d2@slot15 name=[488..490]
+  [  500..  501] Ident          ty=P                local p@slot3
+  [  506..  564] Let            ty=-                local e2@slot17 name=[510..512]
+  [  515..  559] Closure        ty=fn(dyn T) -> i32  captures=[] frame=18
+  [  552..  553] IntLit         ty=i32              
+  [  571..  572] Ident          ty=i32              local x@slot6
 == diagnostics ==
-(none)
+03_index_cast_labels.mrs:29:9: warning E0505: 这条语句永远不会执行：前面的 return / break / continue 已经离开
+            break outer
+            ^~~~~~~~~~~

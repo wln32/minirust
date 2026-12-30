@@ -6,6 +6,16 @@
   ImplFn         area         [112..116]
   FnDecl         add          [166..169]
   FnDecl         main         [218..222]
+  LetStmt        p            [235..236]
+  LetStmt        s            [272..273]
+  DynTypeRef     Shape        [279..284]
+  LetStmt        a            [297..298]
+  LetStmt        b            [319..320]
+  LetStmt        c            [343..344]
+  LetStmt        d            [359..360]
+  LetStmt        e            [380..381]
+  LetStmt        f            [401..402]
+  LetStmt        g            [422..423]
 == annotations (41) ==
   [  147..  151] Self           ty=Point            self
   [  147..  153] Field          ty=f64              field x#0 name=[152..153]

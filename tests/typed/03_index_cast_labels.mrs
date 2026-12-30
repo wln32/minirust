@@ -23,7 +23,14 @@ fn f(a: [i32; 4], s: [i32], t: string, p: P, d: dyn T, n: i32) -> i32 {
     let lit = P { v: 1 }
     let builtin = a.len()
     outer: for {
+        for {
+            continue outer
+        }
         break outer
+    }
+    let d2: dyn T = p
+    let e2 = fn(a: dyn T) -> i32 {
+        return 0
     }
     return x
 }

@@ -150,7 +150,13 @@ internal static class Cli
     }
 
     // ── selftest ──────────────────────────────────────────────────────
-    private record Expectation(string Name, int MinErrors, int MaxErrors, string Note);
+    /// <summary>
+    /// 一条逐条对照的期望：行号 + 诊断码 + 消息里必须出现的片段。
+    /// 给了 Exact 就要求**诊断列表和它完全一致**（条数、顺序、行号、码、消息片段）。
+    /// </summary>
+    private record ExactDiag(int Line, string Code, string MsgPart);
+
+    private record Expectation(string Name, int MinErrors, int MaxErrors, string Note, ExactDiag[]? Exact = null);
 
     private static readonly Expectation[] Expectations =
     [
@@ -159,8 +165,18 @@ internal static class Cli
         new("03_structs.mrs", 0, 0, "struct / trait 默认实现 / dyn / is / as"),
         new("04_control.mrs", 0, 0, "for 三形态 / label / break / continue / 闭包"),
         new("05_arrays.mrs", 0, 0, "数组(值语义) / 切片(视图) / string 切片"),
-        new("06_errors.mrs", 8, 8, "语法正确、恰好 8 处类型错误（见 docs/SEMA.md §11）"),
-        new("07_asi_traps.mrs", 3, 12, "ASI 陷阱（语法错 + 恢复后 AST 上的连带错）"),
+        new("06_errors.mrs", 8, 8, "语法正确、恰好 8 处类型错误（逐条对照 docs/SEMA.md §11）",
+        [
+            new(8,  "E0301", "+ 两侧类型必须相同：i64 和 i32"),
+            new(9,  "E0301", "类型不匹配：期望 i32，实际 i64"),
+            new(10, "E0301", "+ 两侧类型必须相同：i32 和 f64"),
+            new(11, "E0303", "字面量 300 超出 u8 的范围（0..255）"),
+            new(12, "E0201", "未定义的标识符 'undefined_name'"),
+            new(13, "E0301", "类型不匹配：期望 string，实际 i32"),
+            new(17, "E0203", "未定义的函数 'foo'"),
+            new(19, "E0301", "类型不匹配：期望 i32，实际 string"),
+        ]),
+        new("07_asi_traps.mrs", 7, 7, "ASI 陷阱（4 条语法错 + 恢复后 AST 上的 3 条连带错）"),
     ];
 
     private static int RunSelfTest(string[] args)
@@ -193,6 +209,32 @@ internal static class Cli
             SemaPipeline.Run(tables, program, diags);        // 词法+语法+语义 Pass 0-3 全跑
 
             var ok = diags.ErrorCount >= exp.MinErrors && diags.ErrorCount <= exp.MaxErrors;
+
+            // 逐条对照（只对 06 这类"报错内容本身就是规格"的样例）
+            if (ok && exp.Exact is not null)
+            {
+                var actual = diags.Items.Where(d => d.Severity == Severity.Error)
+                                        .OrderBy(d => d.Span.Start).ToList();
+                for (var i = 0; i < Math.Max(actual.Count, exp.Exact.Length); i++)
+                {
+                    var want = i < exp.Exact.Length ? exp.Exact[i] : null;
+                    var got = i < actual.Count ? actual[i] : null;
+                    if (want is null || got is null)
+                    {
+                        Console.WriteLine($"  ✗ {exp.Name}: 第 {i + 1} 条" + (want is null ? "多出来了" : "缺失"));
+                        ok = false;
+                        break;
+                    }
+                    var line = file.Position(got.Span.Start).Line;
+                    if (line == want.Line && got.Code == want.Code && got.Message.Contains(want.MsgPart)) continue;
+                    Console.WriteLine($"  ✗ {exp.Name}: 第 {i + 1} 条对不上");
+                    Console.WriteLine($"      期望: 行 {want.Line} {want.Code} …{want.MsgPart}…");
+                    Console.WriteLine($"      实际: 行 {line} {got.Code} {got.Message}");
+                    ok = false;
+                    break;
+                }
+            }
+
             var mark = ok ? "✓" : "✗";
             Console.WriteLine($"{mark} {exp.Name,-18} errors={diags.ErrorCount,-3} {exp.Note}");
             if (!ok)

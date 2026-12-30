@@ -10,6 +10,9 @@ tests/sema/X.mrs    ->  X.sema    语义 Pass 0-4：符号表 / 方法表 / 捕�
 tests/typed/X.mrs   ->  X.typed   语义标注：名字 span + 每个节点的 Ty / Resolved
 ```
 
+`.typed` 的 `== names ==` 段覆盖**所有**名字 token 自己的 span：
+声明（`FnDecl / StructDecl / TraitDecl / TraitItem / ImplDecl / ImplFn`）、`LetStmt` 的变量名、`break/continue` 的标签、`dyn Trait` 的 trait 名；表达式里的字段名在 `== annotations ==` 段里跟着节点一起印。
+
 golden 文件的内容 = 该阶段的输出 + `== diagnostics ==` 段（无诊断时写 `(none)`），
 所以**报错信息、行号列号、caret、提示**都被锁进黄金文件里。
 
@@ -22,6 +25,10 @@ minirust test            # 逐个比对
 minirust test --update   # 重新生成所有黄金文件（改完实现、人工确认差异后再提交）
 minirust test tests      # 显式指定目录
 ```
+
+另外 `docs/samples/` 那 7 个样例走 `minirust selftest`：01-05 要求 0 错；
+`06_errors.mrs` 按 `docs/SEMA.md` §11 的对照表**逐条**断言（行号 + 诊断码 + 消息片段，条数也必须一致）；
+`07_asi_traps.mrs` 精确 7 条（4 条语法错 + 恢复后 AST 上的 3 条连带错）。
 
 失败时输出：
 
@@ -47,11 +54,9 @@ minirust test tests      # 显式指定目录
 | `08_asi_eof_no_newline.mrs` | 文件末尾**没有**换行时也要补分号（1 字节文件，Go 行为） |
 | `09_comments.mrs` | 行注释、块注释、跨行块注释里的换行同样结束一行 |
 | `10_lexer_errors.mrs` | 8 类词法错误：非法字符 / 未结束字符串 / 未知转义 / 坏 `\x` / `0x` 缺数字 / `0b2` / `0o9` / 未结束块注释 |
-
 | `11_chars_and_nonascii.mrs` | 字符字面量：`'a'` / `'中'` / `'😀'`（代理对）+ 各种转义（`\n \r \t \\ \' \" \0 \x41 \u{4E2D} \u{1F600}`）；E0008 空 · 多字符 · 没结束；E0006 未知转义；E0005 坏 `\x`；E0009 `\u{}` · 代理项 · `\u{110000}` · 缺右花括号；非 ASCII 标识符 E0001；字符串里的中文与 `\x` 正常 |
-
-| `13_lexer_edges.mrs` | 大写数字前缀 `0XFF 0B1010 0O17`、下划线标识符 `__ __x a1`、`1abc` 切成 `1`+`abc`、`1_` 尾下划线、**块注释不嵌套**（第一个 `*/` 就结束）、字符串里的 `/*` 不当注释 |
 | `12_crlf.mrs` | **CRLF 行尾**（`\r` 是空白、`\n` 才是换行）→ ASI 照常触发。此文件在 `.gitattributes` 里标了 `-text`，故意保持 CRLF |
+| `13_lexer_edges.mrs` | 大写数字前缀 `0XFF 0B1010 0O17`、下划线标识符 `__ __x a1`、`1abc` 切成 `1`+`abc`、`1_` 尾下划线、**块注释不嵌套**（第一个 `*/` 就结束）、字符串里的 `/*` 不当注释 |
 
 ### parser/（8）
 | 文件 | 覆盖 |
@@ -63,6 +68,7 @@ minirust test tests      # 显式指定目录
 | `05_exprs.mrs` | 调用/尾逗号、方法链、下标、**5 种切片写法**、struct 字面量（含空）、数组字面量/尾逗号/重复、嵌套重复、闭包（有/无返回类型）、`as`/`is`、`self`、括号+字段、链式字段 |
 | `06_struct_lit_in_condition.mrs` | 条件位置里 struct 字面量必须加括号（解析成功路径） |
 | `07_errors.mrs` | 4 类语法错误 + 恢复后 AST：ASI 陷阱、`for` 缺 cond、`a[1..=]`、`a[]` |
+| `08_parser_edges.mrs` | 空 `struct` / 空 `trait`、一元链 `- - x` / `!!true`、括号链 `((((x))))`、**字面量上的后缀**（`'a'.show()` / `1.show()` / `true.show()` / `[1, 2][0]` / `(1 + 2).show()`） |
 
 ### typed/（3）—— 语义标注（sema 的另一半产出）
 
@@ -70,10 +76,7 @@ minirust test tests      # 显式指定目录
 |---|---|
 | `01_calls_methods.mrs` | 声明名 span；函数调用 / 间接调用 / `(add)(3,4)` 的 Paren 标注 / 字段 / impl 方法 / dyn 虚调用 `virtual Shape@0` / 内建 `show`·`len`；槽号分配 |
 | `02_locals_closures.mrs` | `self` 及其字段、`let` 的 NameSpan、闭包类型 `fn(i32) -> i32`、**捕获标记 `(captured)`**、`for{break}` 的控制流 |
-
-| `08_parser_edges.mrs` | 空 `struct` / 空 `trait`、一元链 `- - x` / `!!true`、括号链 `((((x))))`、**字面量上的后缀**（`'a'.show()` / `1.show()` / `true.show()` / `[1, 2][0]` / `(1 + 2).show()`） |
-
- 下标（数组 / 切片 / string→u8）、切片（`[i32]` / `string`）、`as` 数值 + `dyn T as P`、`is`、`struct 字面量`、数组上的内建 `len (builtin)`、label 上的 `for` |
+| `03_index_cast_labels.mrs` | 下标（数组 / 切片 / string→u8）、切片（`[i32]` / `string`）、`as` 数值 + `dyn T as P`、`is`、`struct 字面量`、数组上的内建 `len (builtin)`；名字 span：`dyn T` 的 trait 名、`continue outer` / `break outer` 的标签 |
 
 ### sema/（25）—— Pass 0 + 1 + 2 + 3 + 4，测报错是否准确
 | 文件 | 覆盖 |

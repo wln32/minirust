@@ -4,8 +4,16 @@
   TraitItem      m            [42..43]
   ImplDecl       T            [65..66]
   ImplFn         m            [82..83]
+  LetStmt        w            [111..112]
   FnDecl         outer        [151..156]
+  LetStmt        n            [182..183]
+  LetStmt        f            [196..197]
+  LetStmt        g            [255..256]
+  BreakLabel     -            [0..0]
   FnDecl         nested       [392..398]
+  LetStmt        x            [418..419]
+  LetStmt        outer        [432..437]
+  LetStmt        inner        [466..471]
 == annotations (31) ==
   [  107..  130] Let            ty=-                local w@slot1 name=[111..112]
   [  115..  119] Self           ty=S                self
