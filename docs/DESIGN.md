@@ -250,6 +250,14 @@ closure      = "fn" "(" [ paramList ] ")" [ "->" type ] block ;
 8. **闭包**：捕获即按引用共享（GC 语义），因此闭包体内可写外部变量。类型 `fn(...) -> ...`，可直接赋给变量或传给参数。
 9. **struct 引用语义**：`let p = Point { x: 1.0, y: 2.0 };` 是堆对象引用；`let q = p;` 之后 `q.x = 5.0` 会改变 `p.x`。
 10. **顺序无关**：`fn` 之间的调用不要求先声明（先收集所有签名，后检查 body）。
+11. **`for` / `break` / `continue` 的语义（C / Java / Go 一致）**：
+    - 三段式 `for init; cond; post { body }` 每一轮：**判 cond → 跑 body → 跑 post**，然后回到判 cond
+    - **`continue` 会执行 `post`**（不是直接跳过到下一轮）—— 和正常跑完 body 的效果一样
+    - **`break` 不执行 `post`**，直接跳出循环
+    - **带标签的 `continue outer`**：从内层跳出去 → 执行的是 **outer 那个循环的 `post`**，然后检查 outer 的 cond（Java 同款语义）
+    - 带标签的 `break outer`：跳出 outer，外层循环的 `post` 也不执行
+    - `for cond { }`（无 post）/ `for { }`（无条件无 post）当然就没有 post 可跑
+    - `post` 只能是赋值表达式（语法层已强制），所以它自身不会触发 `continue`/`return`
 
 ---
 

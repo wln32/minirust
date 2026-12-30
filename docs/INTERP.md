@@ -97,10 +97,14 @@ sealed class ContinueSignal(string? label) : Exception;
 ```
 
 ```csharp
-// for 的骨架
-try { ExecuteStmt(body); }
-catch (BreakSignal b)    when (b.Label is null || b.Label == myLabel) { break; }
-catch (ContinueSignal c) when (c.Label is null || c.Label == myLabel) { /* 下一轮 */ }
+// for 的骨架（注意 continue 要先跑 post 再进下一轮，见 §6）
+while (CondHolds())            // cond 省略 → true
+{
+    try { ExecuteStmt(body); }
+    catch (BreakSignal b)    when (b.Label is null || b.Label == myLabel) { break; }        // break：不跑 post
+    catch (ContinueSignal c) when (c.Label is null || c.Label == myLabel) { /* 落到下面的 Post */ }
+    ExecutePost();             // 正常结束和 continue 都走这里
+}
 ```
 
 `when` 过滤让 `break outer` 自然穿过内层循环（不匹配就继续抛）。异常做控制流在性能上不划算，但树遍历解释器 + 几十行的程序可以忽略；备选是每条语句返回 `Flow` 枚举手工传播（代码更啰嗦）。
@@ -115,7 +119,7 @@ catch (ContinueSignal c) when (c.Label is null || c.Label == myLabel) { /* 下�
 | `LetStmt` | 求值 Init → 按 `ResolvedLocal` 写槽（被捕获就先建 Cell） |
 | `ExprStmt` | 求值（赋值会自己写回） |
 | `IfStmt` | 条件必是 `VBool`（sema 已保证） |
-| `ForStmt` | Init → 循环：条件省略=true → Body → Post；外面套 §5 的 try/catch |
+| `ForStmt` | Init → 循环 { 判 cond（省略=true）→ Body → **Post** }；外面套 §5 的 try/catch。**`continue` 也会跑到 Post**（和正常跑完 body 一样），`break` 不跑 Post；`continue outer` 由 outer 那层消费 → 跑的是 **outer 的 Post** |
 | `LabeledStmt` | 把 label 传给下面的 for / block |
 | `ReturnStmt` | `throw ReturnSignal(Eval(Value))`（无值 → null） |
 | `BreakStmt` / `ContinueStmt` | `throw Break/ContinueSignal(label)` |
