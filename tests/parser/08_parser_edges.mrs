@@ -1,0 +1,23 @@
+// 空结构体 / 空 trait
+struct Empty {
+}
+
+trait Nothing {
+}
+
+// 一元链 / 括号链
+fn unary(x: i32) -> bool {
+    let a = - - x
+    let b = !!true
+    let c = ((((x))))
+    return b
+}
+
+// 字面量上的后缀
+fn literal_postfix() {
+    let a = 'a'.show()
+    let b = 1.show()
+    let c = true.show()
+    let d = [1, 2][0]
+    let e = (1 + 2).show()
+}

@@ -1,0 +1,47 @@
+== names ==
+  StructDecl     P            [7..8]
+  TraitDecl      T            [31..32]
+  TraitItem      m            [42..43]
+  ImplDecl       T            [65..66]
+  ImplFn         m            [82..83]
+  FnDecl         f            [133..134]
+== annotations (37) ==
+  [  114..  118] Self           ty=P                self
+  [  114..  120] Field          ty=i32              field v#0 name=[119..120]
+  [  206..  223] Let            ty=-                local x@slot6 name=[210..211]
+  [  214..  215] Ident          ty=[i32; 4]         local a@slot0
+  [  214..  218] Index          ty=i32              
+  [  216..  217] IntLit         ty=i32              
+  [  223..  243] Let            ty=-                local y@slot7 name=[227..228]
+  [  231..  232] Ident          ty=[i32]            local s@slot1
+  [  231..  238] Slice          ty=[i32]            
+  [  233..  234] IntLit         ty=i32              
+  [  236..  237] IntLit         ty=i32              
+  [  243..  260] Let            ty=-                local z@slot8 name=[247..248]
+  [  251..  252] Ident          ty=string           local t@slot2
+  [  251..  255] Index          ty=u8               
+  [  253..  254] IntLit         ty=i32              
+  [  260..  280] Let            ty=-                local w@slot9 name=[264..265]
+  [  268..  269] Ident          ty=string           local t@slot2
+  [  268..  275] Slice          ty=string           
+  [  270..  271] IntLit         ty=i32              
+  [  273..  274] IntLit         ty=i32              
+  [  280..  301] Let            ty=-                local c@slot10 name=[284..285]
+  [  288..  289] Ident          ty=i32              local n@slot5
+  [  288..  296] Cast           ty=i64              
+  [  301..  320] Let            ty=-                local e@slot11 name=[305..306]
+  [  309..  310] Ident          ty=dyn T            local d@slot4
+  [  309..  315] Cast           ty=P                
+  [  320..  339] Let            ty=-                local q@slot12 name=[324..325]
+  [  328..  329] Ident          ty=dyn T            local d@slot4
+  [  328..  334] Is             ty=bool             
+  [  339..  364] Let            ty=-                local lit@slot13 name=[343..346]
+  [  349..  359] StructLit      ty=P                struct-lit P
+  [  356..  357] IntLit         ty=i32              
+  [  364..  390] Let            ty=-                local builtin@slot14 name=[368..375]
+  [  378..  379] Ident          ty=[i32; 4]         local a@slot0
+  [  378..  383] Field          ty=fn() -> i32      method len (builtin) name=[380..383]
+  [  378..  385] Call           ty=i32              method len (builtin)
+  [  440..  441] Ident          ty=i32              local x@slot6
+== diagnostics ==
+(none)

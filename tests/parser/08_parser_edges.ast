@@ -1,0 +1,54 @@
+Program
+  StructDecl Empty
+  TraitDecl Nothing
+  FnDecl unary(x: i32) -> bool
+    Block
+      Let a
+        Unary -
+          Unary -
+            Ident x
+      Let b
+        Unary !
+          Unary !
+            BoolLit True
+      Let c
+        Paren
+          Paren
+            Paren
+              Paren
+                Ident x
+      Return
+        Ident b
+  FnDecl literal_postfix()
+    Block
+      Let a
+        Call
+          callee:
+            Field .show
+              IntLit 'a'
+      Let b
+        Call
+          callee:
+            Field .show
+              IntLit 1
+      Let c
+        Call
+          callee:
+            Field .show
+              BoolLit True
+      Let d
+        Index
+          ArrayLit (2 elems)
+            IntLit 1
+            IntLit 2
+          IntLit 0
+      Let e
+        Call
+          callee:
+            Field .show
+              Paren
+                Binary +
+                  IntLit 1
+                  IntLit 2
+== diagnostics ==
+(none)

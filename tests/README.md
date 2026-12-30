@@ -34,7 +34,7 @@ minirust test tests      # 显式指定目录
 
 ## 语料清单
 
-### lexer/（11）
+### lexer/（13）
 | 文件 | 覆盖 |
 |---|---|
 | `01_keywords.mrs` | 24 个关键字 + 6 个类型关键字 |
@@ -50,7 +50,10 @@ minirust test tests      # 显式指定目录
 
 | `11_chars_and_nonascii.mrs` | 字符字面量：`'a'` / `'中'` / `'😀'`（代理对）+ 各种转义（`\n \r \t \\ \' \" \0 \x41 \u{4E2D} \u{1F600}`）；E0008 空 · 多字符 · 没结束；E0006 未知转义；E0005 坏 `\x`；E0009 `\u{}` · 代理项 · `\u{110000}` · 缺右花括号；非 ASCII 标识符 E0001；字符串里的中文与 `\x` 正常 |
 
-### parser/（7）
+| `13_lexer_edges.mrs` | 大写数字前缀 `0XFF 0B1010 0O17`、下划线标识符 `__ __x a1`、`1abc` 切成 `1`+`abc`、`1_` 尾下划线、**块注释不嵌套**（第一个 `*/` 就结束）、字符串里的 `/*` 不当注释 |
+| `12_crlf.mrs` | **CRLF 行尾**（`\r` 是空白、`\n` 才是换行）→ ASI 照常触发。此文件在 `.gitattributes` 里标了 `-text`，故意保持 CRLF |
+
+### parser/（8）
 | 文件 | 覆盖 |
 |---|---|
 | `01_decls.mrs` | fn / struct（`;` 同行 + ASI 换行）/ trait（签名 + 默认实现）/ impl |
@@ -61,14 +64,18 @@ minirust test tests      # 显式指定目录
 | `06_struct_lit_in_condition.mrs` | 条件位置里 struct 字面量必须加括号（解析成功路径） |
 | `07_errors.mrs` | 4 类语法错误 + 恢复后 AST：ASI 陷阱、`for` 缺 cond、`a[1..=]`、`a[]` |
 
-### typed/（2）—— 语义标注（sema 的另一半产出）
+### typed/（3）—— 语义标注（sema 的另一半产出）
 
 | 文件 | 覆盖 |
 |---|---|
 | `01_calls_methods.mrs` | 声明名 span；函数调用 / 间接调用 / `(add)(3,4)` 的 Paren 标注 / 字段 / impl 方法 / dyn 虚调用 `virtual Shape@0` / 内建 `show`·`len`；槽号分配 |
 | `02_locals_closures.mrs` | `self` 及其字段、`let` 的 NameSpan、闭包类型 `fn(i32) -> i32`、**捕获标记 `(captured)`**、`for{break}` 的控制流 |
 
-### sema/（23）—— Pass 0 + 1 + 2 + 3 + 4，测报错是否准确
+| `08_parser_edges.mrs` | 空 `struct` / 空 `trait`、一元链 `- - x` / `!!true`、括号链 `((((x))))`、**字面量上的后缀**（`'a'.show()` / `1.show()` / `true.show()` / `[1, 2][0]` / `(1 + 2).show()`） |
+
+ 下标（数组 / 切片 / string→u8）、切片（`[i32]` / `string`）、`as` 数值 + `dyn T as P`、`is`、`struct 字面量`、数组上的内建 `len (builtin)`、label 上的 `for` |
+
+### sema/（25）—— Pass 0 + 1 + 2 + 3 + 4，测报错是否准确
 | 文件 | 覆盖 |
 |---|---|
 | `01_ok.mrs` | 四张表 + 方法表全对：函数 id、字段下标、虚表槽位、默认实现走 trait 侧、内建 trait 已注册 |
@@ -90,6 +97,8 @@ minirust test tests      # 显式指定目录
 | `17_statements.mrs` | D7：E0313 裸表达式、E0306 非 lvalue、E0308 条件非 bool、E0301 赋值不符、复合赋值 |
 | `18_is_as.mrs` | 数值互转、显式装箱 `p as dyn Shape`、向下转型、E0301 未实现 trait 的转型、E0309 非引用类型 is |
 | `19_closures.mrs` | 闭包类型、闭包赋给 fn 类型、E0301 闭包签名不符、E0310 无返回值闭包、struct 里存闭包再调用；黄金文件里有 `Captured (1)` 段锁住捕获标记 |
+| `25_misc_rules.mrs` | trait 默认体里摸 `self.x` → E0205（self 是 dyn，没有字段）；`self = p` → E0306；**无返回值调用当条件** → E0310；**无返回类型的闭包写 `return 1`** → E0307；而 `(p.touch)()` / `(p.v)` / `let g: fn(i32) -> i32 = fn(...)` 合法 |
+| `24_scoping.mrs` | **D3 作用域**：嵌套块里 `let x` 遮蔽合法（内层是 string、外层是 i32）、**同块重名** → E0207 ×2、**for-init 里的 `let i` 出了循环就不可见** → E0201 |
 | `23_char_literals.mrs` | 字符字面量定型：`'a'` 进 u8 ✓、`'中'` 进 u8 ✗ E0303（报错带码点 20013）、`'中'` 进 i32/i64 ✓、`'\x41'` · `'\u{4E2D}'` · `'😀'` ✓、无注解默认 i32、`'a' + 1` ✓、`let l: f64 = 'a'` ✗ E0302、`-'a'` 进 u8 ✗ E0303 |
 | `22_impl_targets.mrs` | impl 目标是完整类型：`i32` / `[i32]` / `[i32; 3]` 都可用并可按接收者类型解析到；`dyn Trait` 与 `fn(..)` 目标报 **E0409**；方法表键是 `[i32]` / `[i32; 3]` / `i32` |
 | `21_impl_builtin.mrs` | **给基础类型 impl**：`impl Twice for i32` / `impl Labeled for string` 可用并可调用；方法表按 Ty 作键（`i32 -> ...`）；覆盖内建方法时 **warning E0408**；E0205（i32 没有 len / bool·string 没有 twice） |

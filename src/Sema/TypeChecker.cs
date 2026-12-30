@@ -277,7 +277,7 @@ public sealed class TypeChecker
             {
                 Value(rs.Value);
                 Error(DiagnosticCodes.ReturnTypeMismatch,
-                    $"{_currentName} 没有返回值，return 不能带值", rs.Span);
+                    $"没有返回值，return 不能带值（{_currentName}）", rs.Span);
             }
             return;
         }
@@ -673,10 +673,13 @@ public sealed class TypeChecker
     {
         switch (target)
         {
+            case SelfExpr:
+                // 注意：self 在语法层是 SelfExpr，不是 IdentExpr（所以别在这里查名字）
+                return Error(DiagnosticCodes.NotAnLValue,
+                    "不能给 self 赋值", target.Span, "self 是方法的接收者，只读");
+
             case IdentExpr id:
             {
-                if (id.Name == "self")
-                    return Error(DiagnosticCodes.NotAnLValue, "不能给 self 赋值", target.Span);
                 var local = LookupLocal(id.Name);
                 if (local is null)
                     return Error(DiagnosticCodes.UndefinedIdent, $"未定义的标识符 '{id.Name}'", id.Span);

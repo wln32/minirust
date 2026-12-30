@@ -1,0 +1,27 @@
+trait Bad {
+    fn touch(self) -> i32 {
+        return self.x
+    }
+}
+
+struct P {
+    v: i32
+}
+
+impl Bad for P {
+    fn touch(self) -> i32 {
+        return self.v
+    }
+}
+
+fn f(p: P) -> i32 {
+    self = p
+    let g: fn(i32) -> i32 = fn(k: i32) -> i32 { return k }
+    let h = g(1)
+    let i = (p.touch)()
+    let j = (p.v)
+    if println("x") {
+    }
+    let k = fn() { return 1 }
+    return j
+}

@@ -1,0 +1,22 @@
+Functions (2)
+  [ 0] fn f()  slots=5
+  [ 1] fn g() -> i32  slots=4
+Structs (0)
+Traits (2)
+  trait Len { slot0 len(self) -> i32 {内建} }
+  trait Show { slot0 show(self) -> string {内建} }
+Impls (0)
+Methods (0)
+Captured (0)
+== diagnostics ==
+24_scoping.mrs:9:5: error E0207: 变量 'x' 在同一代码块里重复声明
+        let x = 2
+        ^~~~~~~~~
+    提示: 嵌套的代码块里可以重名（遮蔽）
+24_scoping.mrs:11:5: error E0207: 变量 'y' 在同一代码块里重复声明
+        let y = 2
+        ^~~~~~~~~
+    提示: 嵌套的代码块里可以重名（遮蔽）
+24_scoping.mrs:19:13: error E0201: 未定义的标识符 'i'
+        let c = i
+                ^

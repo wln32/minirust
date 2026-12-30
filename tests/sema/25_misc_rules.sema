@@ -1,0 +1,28 @@
+Functions (1)
+  [ 0] fn f(p: P) -> i32  slots=7
+Structs (1)
+  struct P { #0 v: i32 }
+Traits (3)
+  trait Bad { slot0 touch(self) -> i32 {默认实现} slots=1 }
+  trait Len { slot0 len(self) -> i32 {内建} }
+  trait Show { slot0 show(self) -> string {内建} }
+Impls (1)
+  impl Bad for P { touch@slot0 slots=1 }
+Methods (1)
+  P -> touch@slot0 impl
+Captured (0)
+== diagnostics ==
+25_misc_rules.mrs:3:16: error E0205: dyn Bad 没有字段或方法 'x'
+            return self.x
+                   ^~~~~~
+25_misc_rules.mrs:18:5: error E0306: 不能给 self 赋值
+        self = p
+        ^~~~
+    提示: self 是方法的接收者，只读
+25_misc_rules.mrs:23:8: error E0310: 这里需要一个值，但该调用没有返回值
+        if println("x") {
+           ^~~~~~~~~~~~
+    提示: 没有 -> 的函数只能当语句用
+25_misc_rules.mrs:25:20: error E0307: 没有返回值，return 不能带值（闭包）
+        let k = fn() { return 1 }
+                       ^~~~~~~~
