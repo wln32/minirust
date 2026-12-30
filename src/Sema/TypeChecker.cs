@@ -352,8 +352,16 @@ public sealed class TypeChecker
     }
 
     private Ty OutOfRange(Expr lit, string typeName, string range)
-        => Error(DiagnosticCodes.LiteralOutOfRange,
-            $"字面量超出 {typeName} 的范围（{range}）", lit.Span);
+    {
+        var detail = lit switch
+        {
+            IntLitExpr i when i.Raw.StartsWith('\'') => $"{i.Raw} 的码点 {i.Value} ",
+            IntLitExpr i => $"{i.Raw} ",
+            _ => "",
+        };
+        return Error(DiagnosticCodes.LiteralOutOfRange,
+            $"字面量 {detail}超出 {typeName} 的范围（{range}）", lit.Span);
+    }
 
     private Ty CheckFloatLit(FloatLitExpr lit, Ty? expected)
     {

@@ -659,6 +659,13 @@ public sealed class Parser
                 }
                 return Sp(new IntLitExpr(v, tok.Text), start);
             }
+            case TokenKind.CharLit:
+            {
+                // 没有 char 类型：字符字面量就是整数字面量，值是码点。
+                // AST 用 IntLitExpr 表示，所以定型 / 范围检查 / 运算全部复用现成逻辑。
+                var tok = Advance();
+                return Sp(new IntLitExpr(Lexer.DecodeCharLiteral(tok.Text), tok.Text), start);
+            }
             case TokenKind.FloatLit:
             {
                 var tok = Advance();

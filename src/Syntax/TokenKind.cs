@@ -3,7 +3,7 @@ namespace MiniRust.Syntax;
 public enum TokenKind
 {
     // 字面量与标识符
-    IntLit, FloatLit, StringLit, Ident,
+    IntLit, FloatLit, StringLit, CharLit, Ident,
 
     // 关键字
     KwFn, KwLet, KwStruct, KwTrait, KwImpl, KwFor, KwIf, KwElse,

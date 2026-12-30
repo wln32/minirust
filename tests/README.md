@@ -33,7 +33,7 @@ minirust test tests      # 显式指定目录
 
 ## 语料清单
 
-### lexer/（10）
+### lexer/（11）
 | 文件 | 覆盖 |
 |---|---|
 | `01_keywords.mrs` | 24 个关键字 + 6 个类型关键字 |
@@ -47,6 +47,8 @@ minirust test tests      # 显式指定目录
 | `09_comments.mrs` | 行注释、块注释、跨行块注释里的换行同样结束一行 |
 | `10_lexer_errors.mrs` | 8 类词法错误：非法字符 / 未结束字符串 / 未知转义 / 坏 `\x` / `0x` 缺数字 / `0b2` / `0o9` / 未结束块注释 |
 
+| `11_chars_and_nonascii.mrs` | 字符字面量：`'a'` / `'中'` / `'😀'`（代理对）+ 各种转义（`\n \r \t \\ \' \" \0 \x41 \u{4E2D} \u{1F600}`）；E0008 空 · 多字符 · 没结束；E0006 未知转义；E0005 坏 `\x`；E0009 `\u{}` · 代理项 · `\u{110000}` · 缺右花括号；非 ASCII 标识符 E0001；字符串里的中文与 `\x` 正常 |
+
 ### parser/（7）
 | 文件 | 覆盖 |
 |---|---|
@@ -58,7 +60,7 @@ minirust test tests      # 显式指定目录
 | `06_struct_lit_in_condition.mrs` | 条件位置里 struct 字面量必须加括号（解析成功路径） |
 | `07_errors.mrs` | 4 类语法错误 + 恢复后 AST：ASI 陷阱、`for` 缺 cond、`a[1..=]`、`a[]` |
 
-### sema/（22）—— Pass 0 + 1 + 2 + 3 + 4，测报错是否准确
+### sema/（23）—— Pass 0 + 1 + 2 + 3 + 4，测报错是否准确
 | 文件 | 覆盖 |
 |---|---|
 | `01_ok.mrs` | 四张表 + 方法表全对：函数 id、字段下标、虚表槽位、默认实现走 trait 侧、内建 trait 已注册 |
@@ -80,6 +82,7 @@ minirust test tests      # 显式指定目录
 | `17_statements.mrs` | D7：E0313 裸表达式、E0306 非 lvalue、E0308 条件非 bool、E0301 赋值不符、复合赋值 |
 | `18_is_as.mrs` | 数值互转、显式装箱 `p as dyn Shape`、向下转型、E0301 未实现 trait 的转型、E0309 非引用类型 is |
 | `19_closures.mrs` | 闭包类型、闭包赋给 fn 类型、E0301 闭包签名不符、E0310 无返回值闭包、struct 里存闭包再调用；黄金文件里有 `Captured (1)` 段锁住捕获标记 |
+| `23_char_literals.mrs` | 字符字面量定型：`'a'` 进 u8 ✓、`'中'` 进 u8 ✗ E0303（报错带码点 20013）、`'中'` 进 i32/i64 ✓、`'\x41'` · `'\u{4E2D}'` · `'😀'` ✓、无注解默认 i32、`'a' + 1` ✓、`let l: f64 = 'a'` ✗ E0302、`-'a'` 进 u8 ✗ E0303 |
 | `22_impl_targets.mrs` | impl 目标是完整类型：`i32` / `[i32]` / `[i32; 3]` 都可用并可按接收者类型解析到；`dyn Trait` 与 `fn(..)` 目标报 **E0409**；方法表键是 `[i32]` / `[i32; 3]` / `i32` |
 | `21_impl_builtin.mrs` | **给基础类型 impl**：`impl Twice for i32` / `impl Labeled for string` 可用并可调用；方法表按 Ty 作键（`i32 -> ...`）；覆盖内建方法时 **warning E0408**；E0205（i32 没有 len / bool·string 没有 twice） |
 | `20_control_flow.mrs` | Pass 4：E0501 缺 return（函数 / impl 方法 / trait 默认实现 / 空函数体 / 死循环保守报错）、E0502 break 在循环外、E0503 continue 在循环外、E0504 标签不是 for、E0208 未知标签、**E0505 不可达语句（warning）** |

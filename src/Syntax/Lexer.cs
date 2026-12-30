@@ -25,7 +25,7 @@ public sealed class Lexer
     // 行尾是这些 token 时，换行处补一个 ';'
     public static bool EndsStatement(TokenKind k) => k switch
     {
-        TokenKind.IntLit or TokenKind.FloatLit or TokenKind.StringLit => true,
+        TokenKind.IntLit or TokenKind.FloatLit or TokenKind.StringLit or TokenKind.CharLit => true,
         TokenKind.Ident => true,
         TokenKind.KwTrue or TokenKind.KwFalse or TokenKind.KwSelf => true,
         TokenKind.KwBreak or TokenKind.KwContinue or TokenKind.KwReturn => true,
@@ -153,6 +153,7 @@ public sealed class Lexer
             case '|': return Match('|') ? TokenKind.OrOr : TokenKind.Pipe;
             case '^': return TokenKind.Caret;
             case '"': return ScanString();
+            case '\'': return ScanChar();
             default:
                 if (char.IsAsciiDigit(c)) return ScanNumber();
                 if (IsIdentStart(c)) return ScanIdent();
@@ -242,6 +243,139 @@ public sealed class Lexer
         return false;
     }
 
+    // ── 字符字面量（'a' / '\n' / '\x41' / '\u{4E2D}' / '中'）──────────
+    // 语言里**没有 char 类型**：字符字面量就是整数字面量，值是它的码点。
+    // 所以 'a'（97）能放进 u8 / i32 / i64，'中'（20013）只能放进 i32 / i64。
+
+    private TokenKind ScanChar()
+    {
+        var start = _pos - 1;   // 开头的单引号
+
+        if (AtEnd || Peek() == '\n')
+        {
+            _diags.Error("E0008", "字符字面量没有结束的单引号", new SourceSpan(start, _pos));
+            return TokenKind.CharLit;
+        }
+
+        if (Peek() == '\'')
+        {
+            _pos++;
+            _diags.Error("E0008", "字符字面量不能为空", new SourceSpan(start, _pos),
+                "空字符请写 '\\0'");
+            return TokenKind.CharLit;
+        }
+
+        ReadCharCodePoint(start);
+
+        if (!AtEnd && Peek() == '\'')
+        {
+            _pos++;
+            return TokenKind.CharLit;
+        }
+
+        if (AtEnd || Peek() == '\n')
+        {
+            _diags.Error("E0008", "字符字面量没有结束的单引号", new SourceSpan(start, _pos));
+            return TokenKind.CharLit;
+        }
+
+        // 多余内容：吃掉直到下一个单引号或行尾，报一条
+        while (!AtEnd && Peek() != '\'' && Peek() != '\n') _pos++;
+        if (!AtEnd && Peek() == '\'') _pos++;
+        _diags.Error("E0008", "字符字面量只能包含一个字符", new SourceSpan(start, _pos));
+        return TokenKind.CharLit;
+    }
+
+    /// <summary>读一个字符（或一个转义序列）。返回码点；出错时已报诊断。</summary>
+    private long ReadCharCodePoint(int start)
+    {
+        var c = Advance();
+
+        if (c == '\\') return ReadCharEscape(start);
+
+        // 补充平面（如 '😀' = U+1F600）在 .NET 字符串里是两个 char，要一起吃掉
+        if (char.IsHighSurrogate(c) && !AtEnd && char.IsLowSurrogate(Peek()))
+            return char.ConvertToUtf32(c, Advance());
+
+        if (char.IsSurrogate(c))
+        {
+            _diags.Error("E0009", "字符字面量里是孤立的代理项，不是合法字符",
+                new SourceSpan(start, _pos));
+            return 0;
+        }
+
+        return c;
+    }
+
+    private long ReadCharEscape(int start)
+    {
+        if (AtEnd)
+        {
+            _diags.Error("E0008", "字符字面量没有结束的单引号", new SourceSpan(start, _pos));
+            return 0;
+        }
+
+        var e = Advance();
+        switch (e)
+        {
+            case 'n': return '\n';
+            case 'r': return '\r';
+            case 't': return '\t';
+            case '\\': return '\\';
+            case '\'': return '\'';
+            case '"': return '"';
+            case '0': return '\0';
+            case 'x':
+            {
+                var v = 0L;
+                for (var i = 0; i < 2; i++)
+                {
+                    if (AtEnd || !IsHexDigit(Peek()))
+                    {
+                        _diags.Error("E0005", "\\x 后必须跟两位十六进制数字",
+                            new SourceSpan(Math.Max(start, _pos - 2), _pos));
+                        return 0;
+                    }
+                    v = v * 16 + HexValue(Advance());
+                }
+                return v;
+            }
+            case 'u':
+            {
+                if (AtEnd || Peek() != '{')
+                {
+                    _diags.Error("E0009", "\\u 之后要写 {XXXX}，例如 '\\u{4E2D}'",
+                        new SourceSpan(Math.Max(start, _pos - 2), _pos));
+                    return 0;
+                }
+                _pos++;                                  // '{'
+                var v = 0L;
+                var digits = 0;
+                while (!AtEnd && IsHexDigit(Peek())) { v = v * 16 + HexValue(Advance()); digits++; }
+
+                if (AtEnd || Peek() != '}')
+                {
+                    _diags.Error("E0009", "\\u{...} 缺少右花括号", new SourceSpan(start, _pos));
+                    return 0;
+                }
+                _pos++;                                  // '}'
+
+                if (digits == 0 || digits > 6)
+                    _diags.Error("E0009", "\\u{...} 里要写 1 到 6 位十六进制数字", new SourceSpan(start, _pos));
+                else if (v > 0x10FFFF || (v >= 0xD800 && v <= 0xDFFF))
+                    _diags.Error("E0009", $"U+{v:X} 不是合法的 Unicode 码点", new SourceSpan(start, _pos));
+                return v;
+            }
+            default:
+                _diags.Error("E0006", $"未知的转义序列 '\\{e}'",
+                    new SourceSpan(Math.Max(start, _pos - 2), _pos));
+                return 0;
+        }
+    }
+
+    private static int HexValue(char c)
+        => c is >= '0' and <= '9' ? c - '0' : (char.ToLowerInvariant(c) - 'a' + 10);
+
     private TokenKind ScanString()
     {
         var start = _pos - 1;   // 开头的引号
@@ -278,6 +412,49 @@ public sealed class Lexer
     }
 
     // ── 字面量解码（供 parser / 后续阶段使用）──────────────────────────
+    /// <summary>把字符字面量的原始文本（含单引号）解成码点。格式错误时返回 0（lexer 已经报过了）。</summary>
+    public static long DecodeCharLiteral(string raw)
+    {
+        if (raw.Length < 3 || raw[0] != '\'' || raw[^1] != '\'') return 0;
+
+        var body = raw[1..^1];
+        if (body.Length == 0) return 0;
+
+        if (body[0] != '\\')
+        {
+            // 普通字符：可能是代理对（补充平面）
+            if (body.Length == 1) return char.IsSurrogate(body[0]) ? 0 : body[0];
+            if (body.Length == 2 && char.IsHighSurrogate(body[0]) && char.IsLowSurrogate(body[1]))
+                return char.ConvertToUtf32(body[0], body[1]);
+            return 0;
+        }
+
+        if (body.Length < 2) return 0;
+
+        switch (body[1])
+        {
+            case 'n': return '\n';
+            case 'r': return '\r';
+            case 't': return '\t';
+            case '\\': return '\\';
+            case '\'': return '\'';
+            case '"': return '"';
+            case '0': return '\0';
+            case 'x':
+                return body.Length == 4
+                    ? Convert.ToInt64(body[2..4], 16)
+                    : 0;
+            case 'u':
+            {
+                if (body.Length < 5 || body[2] != '{' || body[^1] != '}') return 0;
+                var hex = body[3..^1];
+                return hex.Length is >= 1 and <= 6 && long.TryParse(hex,
+                    System.Globalization.NumberStyles.HexNumber, null, out var v) ? v : 0;
+            }
+            default: return 0;
+        }
+    }
+
     public static string DecodeStringLiteral(string raw)
     {
         if (raw.Length < 2) return "";

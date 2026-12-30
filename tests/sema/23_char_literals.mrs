@@ -1,0 +1,15 @@
+fn f() {
+    let a: u8 = 'a'
+    let b: u8 = '中'
+    let c: i32 = '中'
+    let d = 'a'
+    let e = '中'
+    let g: u8 = '\x41'
+    let h: i32 = '\u{4E2D}'
+    let i = '😀'
+    let j: i64 = '中'
+    let k = 'a' + 1
+    let l: f64 = 'a'
+    let m: u8 = -'a'
+    println(a.show())
+}

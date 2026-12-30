@@ -8,10 +8,10 @@ Impls (0)
 Methods (0)
 Captured (0)
 == diagnostics ==
-11_literals.mrs:3:17: error E0303: 字面量超出 u8 的范围（0..255）
+11_literals.mrs:3:17: error E0303: 字面量 256 超出 u8 的范围（0..255）
         let b: u8 = 256
                     ^~~
-11_literals.mrs:5:18: error E0303: 字面量超出 i32 的范围（-2147483648..2147483647）
+11_literals.mrs:5:18: error E0303: 字面量 2147483648 超出 i32 的范围（-2147483648..2147483647）
         let d: i32 = 2147483648
                      ^~~~~~~~~~
 11_literals.mrs:7:13: error E0303: 整数字面量 3000000000 超出默认类型 i32 的范围
