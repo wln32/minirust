@@ -19,6 +19,7 @@ internal static class Cli
             "ast" => RunAst(args),
             "check" => RunCheck(args),
             "decls" => RunDecls(args),
+            "typed" => RunTyped(args),
             "test" => RunGoldenTest(args),
             "selftest" => RunSelfTest(args),
             "help" or "-h" or "--help" => Help(),
@@ -28,7 +29,7 @@ internal static class Cli
 
     private static void Usage()
     {
-        Console.Error.WriteLine("用法: minirust <tokens|ast|check|decls|test|selftest> <文件.mrs>");
+        Console.Error.WriteLine("用法: minirust <tokens|ast|check|decls|typed|test|selftest> <文件.mrs>");
         Console.Error.WriteLine("      minirust help   查看详细说明");
     }
 
@@ -41,6 +42,7 @@ internal static class Cli
               minirust ast    <file.mrs>   打印 AST 缩进树（含语法错误恢复后的形状）
               minirust check  <file.mrs>   词法 + 语法 + 语义 全跑，报告诊断
               minirust decls  <file.mrs>   同 check，另外打印符号表（函数/结构体/trait/impl/方法/捕获）
+              minirust typed  <file.mrs>   同 check，另外打印语义标注（名字 span + 每个节点的 Ty / Resolved）
               minirust test   [目录]       黄金文件差分测试（tests/ 下 lexer/parser/sema 三阶段）；--update 重写黄金文件
               minirust selftest [目录]     用 docs/samples 的样例做回归（同样跑完整语义）
 
@@ -61,8 +63,9 @@ internal static class Cli
     private static int RunTokens(string[] args)
     {
         if (!TryLoad(args, out var file, out var diags)) return 2;
-        var tokens = new Lexer(file!.Text, diags).Lex();
-        Console.Write(TokenDump.Print(tokens));
+        var lexer = new Lexer(file!.Text, diags);
+        var tokens = lexer.Lex();
+        Console.Write(TokenDump.Print(tokens, lexer.Comments));
         return Finish(file, diags);
     }
 
@@ -124,6 +127,18 @@ internal static class Cli
         Console.Error.Write(diags.Render(file));
         Console.Error.WriteLine($"✗ {diags.ErrorCount} 个错误");
         return 1;
+    }
+
+    // ── typed（语义标注 dump）─────────────────────────────────────────
+    private static int RunTyped(string[] args)
+    {
+        if (!TryLoad(args, out var file, out var diags)) return 2;
+        var tokens = new Lexer(file!.Text, diags).Lex();
+        var program = new Parser(tokens, diags).ParseProgram();
+        var tables = new SemaTables();
+        var annotations = SemaPipeline.Run(tables, program, diags);   // Pass 0-4
+        Console.Write(TypedDump.Print(program, annotations));
+        return Finish(file, diags);
     }
 
     // ── test（黄金文件差分测试）────────────────────────────────────────

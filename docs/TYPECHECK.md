@@ -1,7 +1,7 @@
 # MiniRust 类型检查规则（Pass 3）
 
 > 实现指南，配套：`docs/SEMA.md`（Pass 0–2 已落地）、`docs/DESIGN.md`（语言设计）、`tests/`（黄金语料）。
-> 输入：Pass 0–2 建好的符号表（`SemaTables`）；输出：带 `Node.Ty` / `Node.Resolved` 标注的 AST。
+> 输入：Pass 0–2 建好的符号表（`SemaTables`）；输出：**语义标注旁表** `MiniRust.Sema.Annotations`（节点 → Ty / Resolved），语法树本身不动。
 > 本文只讲 **Pass 3（函数体类型检查）**。return 完备性、break/continue/label 合法性归 Pass 4。
 >
 > **✅ v0.7 已实现**：`src/sema/TypeChecker.cs`，接在 `SemaPipeline.Run` 里（Pass 0→1→2→3）。
@@ -327,9 +327,13 @@ _nextSlot              ← 槽号分配器
 
 ---
 
-## 15. 回写 AST
+## 15. 回写标注（旁表，不是挂在节点上）
 
-| 节点 | `Node.Ty` | `Node.Resolved` |
+> ⚠️ v0.12 起：`Ty` / `Resolved` **不在 `Node` 上**，而是写进 `Annotations`（`Dictionary<Node, Annotation>`，**引用相等**作键）。
+> 这样 `MiniRust.Syntax` 不再依赖 `MiniRust.Sema`，同一棵语法树也能配多份标注（LSP 的多快照 / 多视图）。
+> 语法层只额外保留一样东西：名字 token 自己的 `NameSpan`（LSP 的跳转 / 重命名要用，见 §20）。
+
+| 节点 | `Annotation.Ty` | `Annotation.Resolved` |
 |---|---|---|
 | `IdentExpr` | 变量类型 / 函数类型（`TyFn`） | `ResolvedLocal`（槽号在这里）/ `ResolvedFunction` |
 | `SelfExpr` | impl 的目标类型 | `ResolvedSelf()` |
@@ -340,10 +344,10 @@ _nextSlot              ← 槽号分配器
 | 其他 `Expr` | 算出的类型 | null |
 
 **"无返回值"怎么表示**：`Ty` 里没有 `TyVoid`（我们删掉了 unit 类型）。约定：
-**返回类型为 null 的调用，其 `Node.Ty` 填 `null`**，并且调用方一旦在值位置看到 null 就报 E0310。
+**返回类型为 null 的调用，其 `Annotation.Ty` 就是 `null`**，并且调用方一旦在值位置看到 null 就报 E0310。
 （等价说法：`Check` 返回 `Ty?`，null = 无值。）
 
-**`LetStmt`**：把对应 `LocalSymbol` 挂到 `LetStmt.Resolved` 上（解释器直接拿槽号）。
+**`LetStmt`**：`Resolved = new ResolvedLocal(local)`（和其他节点统一；解释器直接拿槽号）。
 
 ---
 

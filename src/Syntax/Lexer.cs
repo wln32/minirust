@@ -21,6 +21,12 @@ public sealed class Lexer
         _diags = diags;
     }
 
+    /// <summary>
+    /// 扫到的注释区间（行注释 + 块注释）。语法树里不留注释，这张表给 LSP 的
+    /// hover / 折叠 / 将来的格式化器用。
+    /// </summary>
+    public List<SourceSpan> Comments { get; } = new();
+
     // ── 自动分号插入规则 ──────────────────────────────────────────────
     // 行尾是这些 token 时，换行处补一个 ';'
     public static bool EndsStatement(TokenKind k) => k switch
@@ -100,7 +106,9 @@ public sealed class Lexer
             else if (c == ' ' || c == '\t' || c == '\r') { _pos++; }
             else if (c == '/' && Peek(1) == '/')
             {
+                var commentStart = _pos;
                 while (!AtEnd && Peek() != '\n') _pos++;
+                Comments.Add(new SourceSpan(commentStart, _pos));
             }
             else if (c == '/' && Peek(1) == '*')
             {
@@ -113,6 +121,7 @@ public sealed class Lexer
                     if (Peek() == '\n') sawNewline = true;   // 注释里的换行同样结束一行（Go 行为）
                     _pos++;
                 }
+                Comments.Add(new SourceSpan(start, _pos));
                 if (!closed) _diags.Error("E0002", "块注释缺少结束的 '*/'", new SourceSpan(start, _src.Length));
             }
             else break;

@@ -15,7 +15,12 @@ namespace MiniRust.Sema;
 /// </summary>
 public static class SemaPipeline
 {
-    public static void Run(SemaTables tables, Program program, DiagnosticBag diags)
+    /// <summary>
+    /// 跑完所有语义阶段，返回 AST 的**语义标注旁表**。
+    /// sema 的三份产出：① 本方法返回的 Annotations（节点 → Ty / Resolved）
+    /// ② 填好的 SemaTables（符号表 + 方法表 + 捕获记录）③ 写进 diags 的诊断。
+    /// </summary>
+    public static Annotations Run(SemaTables tables, Program program, DiagnosticBag diags)
     {
         new DeclCollector(tables, diags).Collect(program);
 
@@ -23,7 +28,11 @@ public static class SemaPipeline
         resolver.ResolveAll();
 
         new SignatureChecker(tables, diags).Check();
-        new TypeChecker(tables, diags, resolver).CheckBodies();
+
+        var annotations = new Annotations();
+        new TypeChecker(tables, diags, resolver, annotations).CheckBodies();
+
         new ControlFlowChecker(tables, diags).Check();
+        return annotations;
     }
 }

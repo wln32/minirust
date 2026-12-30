@@ -1,0 +1,52 @@
+== names ==
+  StructDecl     Point        [7..12]
+  TraitDecl      Shape        [46..51]
+  TraitItem      area         [61..65]
+  ImplDecl       Shape        [87..92]
+  ImplFn         area         [112..116]
+  FnDecl         add          [166..169]
+  FnDecl         main         [218..222]
+== annotations (41) ==
+  [  147..  151] Self           ty=Point            self
+  [  147..  153] Field          ty=f64              field x#0 name=[152..153]
+  [  206..  207] Ident          ty=i32              local a@slot0
+  [  206..  211] Binary         ty=i32              
+  [  210..  211] Ident          ty=i32              local b@slot1
+  [  231..  268] Let            ty=-                local p@slot0 name=[235..236]
+  [  239..  263] StructLit      ty=Point            struct-lit Point
+  [  250..  253] FloatLit       ty=f64              
+  [  258..  261] FloatLit       ty=f64              
+  [  268..  293] Let            ty=-                local s@slot1 name=[272..273]
+  [  287..  288] Ident          ty=Point            local p@slot0
+  [  293..  315] Let            ty=-                local a@slot2 name=[297..298]
+  [  301..  304] Ident          ty=fn(i32, i32) -> i32 fn add
+  [  301..  310] Call           ty=i32              fn add
+  [  305..  306] IntLit         ty=i32              
+  [  308..  309] IntLit         ty=i32              
+  [  315..  339] Let            ty=-                local b@slot3 name=[319..320]
+  [  323..  328] Paren          ty=fn(i32, i32) -> i32 fn add
+  [  323..  334] Call           ty=i32              fn add
+  [  324..  327] Ident          ty=fn(i32, i32) -> i32 fn add
+  [  329..  330] IntLit         ty=i32              
+  [  332..  333] IntLit         ty=i32              
+  [  339..  355] Let            ty=-                local c@slot4 name=[343..344]
+  [  347..  348] Ident          ty=Point            local p@slot0
+  [  347..  350] Field          ty=f64              field x#0 name=[349..350]
+  [  355..  376] Let            ty=-                local d@slot5 name=[359..360]
+  [  363..  364] Ident          ty=Point            local p@slot0
+  [  363..  369] Field          ty=fn() -> f64      method area name=[365..369]
+  [  363..  371] Call           ty=f64              method area
+  [  376..  397] Let            ty=-                local e@slot6 name=[380..381]
+  [  384..  385] Ident          ty=dyn Shape        local s@slot1
+  [  384..  390] Field          ty=fn() -> f64      virtual Shape@0 name=[386..390]
+  [  384..  392] Call           ty=f64              virtual Shape@0
+  [  397..  418] Let            ty=-                local f@slot7 name=[401..402]
+  [  405..  406] Ident          ty=i32              local a@slot2
+  [  405..  411] Field          ty=fn() -> string   method show name=[407..411]
+  [  405..  413] Call           ty=string           method show
+  [  418..  437] Let            ty=-                local g@slot8 name=[422..423]
+  [  426..  430] StringLit      ty=string           
+  [  426..  434] Field          ty=fn() -> i32      method len name=[431..434]
+  [  426..  436] Call           ty=i32              method len
+== diagnostics ==
+(none)

@@ -4,9 +4,10 @@
 改实现之后跑 `minirust test`，**任何一处输出变化都会立即失败并打印第一处差异**。
 
 ```
-tests/lexer/X.mrs   ->  X.token   词法：token 流
+tests/lexer/X.mrs   ->  X.token   词法：token 流 + 注释区间
 tests/parser/X.mrs  ->  X.ast     语法：AST 缩进树（含错误恢复后的形状）
-tests/sema/X.mrs    ->  X.sema    语义 Pass 0：四张符号表 + 诊断
+tests/sema/X.mrs    ->  X.sema    语义 Pass 0-4：符号表 / 方法表 / 捕获 + 诊断
+tests/typed/X.mrs   ->  X.typed   语义标注：名字 span + 每个节点的 Ty / Resolved
 ```
 
 golden 文件的内容 = 该阶段的输出 + `== diagnostics ==` 段（无诊断时写 `(none)`），
@@ -59,6 +60,13 @@ minirust test tests      # 显式指定目录
 | `05_exprs.mrs` | 调用/尾逗号、方法链、下标、**5 种切片写法**、struct 字面量（含空）、数组字面量/尾逗号/重复、嵌套重复、闭包（有/无返回类型）、`as`/`is`、`self`、括号+字段、链式字段 |
 | `06_struct_lit_in_condition.mrs` | 条件位置里 struct 字面量必须加括号（解析成功路径） |
 | `07_errors.mrs` | 4 类语法错误 + 恢复后 AST：ASI 陷阱、`for` 缺 cond、`a[1..=]`、`a[]` |
+
+### typed/（2）—— 语义标注（sema 的另一半产出）
+
+| 文件 | 覆盖 |
+|---|---|
+| `01_calls_methods.mrs` | 声明名 span；函数调用 / 间接调用 / `(add)(3,4)` 的 Paren 标注 / 字段 / impl 方法 / dyn 虚调用 `virtual Shape@0` / 内建 `show`·`len`；槽号分配 |
+| `02_locals_closures.mrs` | `self` 及其字段、`let` 的 NameSpan、闭包类型 `fn(i32) -> i32`、**捕获标记 `(captured)`**、`for{break}` 的控制流 |
 
 ### sema/（23）—— Pass 0 + 1 + 2 + 3 + 4，测报错是否准确
 | 文件 | 覆盖 |

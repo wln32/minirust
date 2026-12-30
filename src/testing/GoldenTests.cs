@@ -25,7 +25,8 @@ public static class GoldenTests
     {
         ("lexer", ".token", "词法 token 流"),
         ("parser", ".ast", "语法 AST"),
-        ("sema", ".sema", "语义 Pass 0：符号表 + 诊断"),
+        ("sema", ".sema", "语义 Pass 0-4：符号表 + 诊断"),
+        ("typed", ".typed", "语义标注：名字 span + 每个节点的 Ty / Resolved"),
     };
 
     public static int Run(string? dir, bool update)
@@ -111,13 +112,14 @@ public static class GoldenTests
     {
         var diags = new DiagnosticBag();
         var file = new SourceFile(name, text);      // 用 basename，黄金文件与目录无关
-        var tokens = new Lexer(text, diags).Lex();
+        var lexer = new Lexer(text, diags);
+        var tokens = lexer.Lex();
 
         string body;
         switch (stage)
         {
             case "lexer":
-                body = TokenDump.Print(tokens);
+                body = TokenDump.Print(tokens, lexer.Comments);
                 break;
 
             case "parser":
@@ -127,12 +129,21 @@ public static class GoldenTests
                 break;
             }
 
-            default:   // sema
+            case "sema":
             {
                 var program = new Parser(tokens, diags).ParseProgram();
                 var tables = new SemaTables();
                 SemaPipeline.Run(tables, program, diags);      // Pass 0-4
                 body = SemaDump.Print(tables);
+                break;
+            }
+
+            default:   // typed —— 语义标注（名字 span + 每个节点的 Ty / Resolved）
+            {
+                var program = new Parser(tokens, diags).ParseProgram();
+                var tables = new SemaTables();
+                var annotations = SemaPipeline.Run(tables, program, diags);
+                body = TypedDump.Print(program, annotations);
                 break;
             }
         }

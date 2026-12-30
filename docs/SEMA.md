@@ -232,7 +232,7 @@ Ty Check(Expr expr, Ty? expected = null);   // 返回算出的类型，同时把
 - 闭包体内可以读写外层局部变量（捕获即共享引用），所以需要把外层的**可见作用域**传进去；被捕获的变量在解释器阶段要升级成堆单元（这一点在 TypedAst 上标记 `Captured`）
 - 注意：闭包体内部检查时，"返回类型省略"意味着不断言返回值，此时任何 `return` 都不带值
 
-### 5.8 必须回写到 AST 的解析结果
+### 5.8 必须回写的解析结果（写进 Annotations 旁表，不是挂在节点上）
 
 只判定"合法"不够，后面的解释器/VM 需要这些：
 
@@ -298,7 +298,8 @@ src/sema/
   SignatureChecker.cs    # Pass 2
   TypeChecker.cs         # Pass 3（最大）
   ControlFlowChecker.cs  # Pass 4
-  TypedAst.cs            # 语义分析的产物（或直接用 Ast + Node.Ty/Resolved）
+  Annotations.cs         # 语义标注旁表（节点 → Ty / Resolved）← 语义分析的主要产物
+  TypedDump.cs           # 标注的可视化（minirust typed / tests/typed）
   SemaDriver.cs          # 串起来
 ```
 
@@ -515,3 +516,59 @@ CLI：`minirust check` 升级为 词法+语法+语义；建议再加 `minirust t
 09_control_errors.mrs   # 缺 return / break 在循环外 / 未知 label
 10_type_edges.mrs       # 字面量定型边界、<< 右操作数、is/as 各种组合、闭包 -> fn 隐式转换
 ```
+
+> ✅ 实际落地的是 `tests/sema/11–23`（见 `tests/README.md`），上面这张表是当时的设想，已被取代。
+
+---
+
+## 15. 为将来做 LSP 准备的三件事（v0.12）
+
+#### 15.1 语义标注挪到旁表（`Annotations`）
+
+`Node` 上的 `Ty` / `Resolved` **删掉了**，改放 `MiniRust.Sema.Annotations`：`Dictionary<Node, Annotation>`（`Annotation` = `{ Ty?, Resolved? }`）。
+
+- **语法层重新变得纯粹**：`MiniRust.Syntax` 不再 `using MiniRust.Sema`
+- **同一棵树可以配多份标注**（LSP：多快照 / 多视图）
+- 写入方只有一处（`TypeChecker`），现在改最便宜 —— 等解释器按 `Node.Ty` 写完再改就得多改一遍
+- ⚠️ 字典键必须是**引用相等**（`ReferenceEqualityComparer`）：`Node` 是 record，值相等会把 `Span` 算进去，而 `Span` 是 parser 事后填的 —— 用值相等当键，哈希会变，字典直接坏掉
+- `LetStmt` 的 `Resolved` 也统一成 `ResolvedLocal(local)`（之前是裸 `LocalSymbol`）
+
+#### 15.2 名字 token 自己的 span（`NameSpan`）
+
+LSP 的跳转 / 引用 / 重命名需要"名字出现处"的精确区间，而 `Node.Span` 是**整节点**的（从关键字或接收者开始）。所以：
+
+| record | 字段 | 例子 |
+|---|---|---|
+| `FnDecl` / `StructDecl` / `TraitDecl` / `TraitItem` / `LetStmt` | `NameSpan` | `fn add` → 指向 `add` |
+| `ImplDecl` / `DynTypeRef` | `TraitNameSpan` | `impl Show for Point` → 指向 `Show` |
+| `FieldExpr` | `NameSpan` | `x.foo` → 指向 `foo` |
+| `BreakStmt` / `ContinueStmt` | `LabelSpan` | `break outer` → 指向 `outer` |
+
+其余节点的 span 本来就从名字开始（`Param` / `FieldDecl` / `IdentExpr` / `NamedTypeRef` / `StructLitExpr` / `FieldInit` / `LabeledStmt`），不需要额外字段。
+
+#### 15.3 注释进 `Lexer.Comments`
+
+语法树里不留注释，但 `Lexer` 现在把扫到的注释区间记下来（行注释 + 块注释），给 LSP 的 hover / 折叠 / 将来的格式化器用。
+`TokenDump` 因此多了一段 `== comments (N) ==`，锁进 11 个 lexer 黄金文件。
+
+#### 15.4 锁定标注：`tests/typed/`
+
+新增第 4 个黄金阶段：`tests/typed/X.mrs` → `X.typed`，输出 `TypedDump`：
+
+```
+== names ==
+  FnDecl         add          [166..169]
+== annotations (41) ==
+  [  363..  369] Field   ty=fn() -> f64      method area name=[365..369]
+  [  363..  371] Call    ty=f64              method area
+  [  384..  390] Field   ty=fn() -> f64      virtual Shape@0 name=[386..390]
+  [  178..  192] Let     ty=-                local n@slot1 (captured) name=[182..183]
+```
+
+`minirust typed <file>` 也走同一个 dump。这一格终于把"标注填得对不对"锁住了 —— 顺带把上一步修的 **`ParenExpr` 标注**也锁进去了（`(add)(3, 4)` 里那个 `Paren ty=fn(i32, i32) -> i32`）。
+
+#### 15.5 明确**不做**的
+
+- **lossless CST**（保留所有 token / 空白 / 红绿树）：那是为了格式化器和增量重解析，代价是前端重写一遍（≈2000 行 + 41 个黄金文件）。我们的文件几十行，**全量重解析就是 0.1ms 级**，收益极小。真要做格式化器可以沿现有 token 流另起一套，不必先动 AST。
+- **增量重解析**：同上，等文件大到需要了再说。`Parse(text)` 保持纯函数即可。
+- **位置编码**：我们的 offset 就是 .NET string 的 `char` 下标 = **UTF-16 code unit**，正好是 LSP 的默认 `positionEncoding`，不用换算；`SourceFile.Position()` 给 1-based 行列，转 LSP 的 0-based 一行代码搞定。

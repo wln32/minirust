@@ -19,6 +19,7 @@ public sealed class TypeChecker
     private readonly SemaTables _tables;
     private readonly DiagnosticBag _diags;
     private readonly TypeResolver _resolver;
+    private readonly Annotations _ann;
 
     // ── 作用域 ────────────────────────────────────────────────────────
     private sealed class Scope
@@ -37,11 +38,12 @@ public sealed class TypeChecker
     private string _currentName = "";        // 报错时显示（闭包里会临时改成"闭包"）
     private string _funcLabel = "";          // 所属函数标签，闭包不覆盖（捕获记录用）
 
-    public TypeChecker(SemaTables tables, DiagnosticBag diags, TypeResolver resolver)
+    public TypeChecker(SemaTables tables, DiagnosticBag diags, TypeResolver resolver, Annotations annotations)
     {
         _tables = tables;
         _diags = diags;
         _resolver = resolver;
+        _ann = annotations;
     }
 
     // ── 入口 ──────────────────────────────────────────────────────────
@@ -190,7 +192,7 @@ public sealed class TypeChecker
         {
             type = Value(ls.Init) ?? new TyError();
         }
-        ls.Resolved = DeclareLocal(ls.Name, type, ls.Span);
+        _ann.SetResolved(ls, new ResolvedLocal(DeclareLocal(ls.Name, type, ls.Span)));
     }
 
     private void CheckExprStmt(ExprStmt es)
@@ -296,7 +298,7 @@ public sealed class TypeChecker
             _ => Error(DiagnosticCodes.TypeMismatch, "无法检查的表达式节点", expr.Span),
         };
 
-        expr.Ty = actual;
+        _ann.SetTy(expr, actual);
 
         // 自底向上的对齐：有期望类型、且算出了实际类型，就要求完全一致
         if (actual is null || expected is null || Ty.Same(actual, expected)) return actual;
@@ -379,13 +381,13 @@ public sealed class TypeChecker
         var local = LookupLocal(id.Name);
         if (local is not null)
         {
-            id.Resolved = new ResolvedLocal(local);
+            _ann.SetResolved(id, new ResolvedLocal(local));
             return local.Type;
         }
 
         if (_tables.Functions.TryGetValue(id.Name, out var fn))
         {
-            id.Resolved = new ResolvedFunction(fn);
+            _ann.SetResolved(id, new ResolvedFunction(fn));
             return FnTypeOf(fn);
         }
 
@@ -412,7 +414,7 @@ public sealed class TypeChecker
         var self = LookupLocal("self");
         if (self is null)
             return Error(DiagnosticCodes.UndefinedIdent, "self 只能出现在 trait / impl 的方法里", expr.Span);
-        expr.Resolved = new ResolvedSelf();
+        _ann.SetResolved(expr, new ResolvedSelf());
         return self.Type;
     }
 
@@ -645,8 +647,8 @@ public sealed class TypeChecker
                 var local = LookupLocal(id.Name);
                 if (local is null)
                     return Error(DiagnosticCodes.UndefinedIdent, $"未定义的标识符 '{id.Name}'", id.Span);
-                id.Resolved = new ResolvedLocal(local);
-                id.Ty = local.Type;
+                _ann.SetResolved(id, new ResolvedLocal(local));
+                _ann.SetTy(id, local.Type);
                 return local.Type;
             }
             case FieldExpr fe:
@@ -673,7 +675,7 @@ public sealed class TypeChecker
             var field = s.Sym.Field(fe.Name);
             if (field is not null)
             {
-                fe.Resolved = new ResolvedField(field);
+                _ann.SetResolved(fe, new ResolvedField(field));
                 return field.Type;
             }
         }
@@ -726,8 +728,8 @@ public sealed class TypeChecker
         // Unparen 跳过了括号节点，但 ParenExpr 也是 Node：把 Ty / Resolved 从内层补上去
         for (var node = c.Callee; node is ParenExpr p; node = p.Inner)
         {
-            p.Ty = callee.Ty;
-            p.Resolved = callee.Resolved;
+            _ann.SetTy(p, _ann.TyOf(callee));
+            _ann.SetResolved(p, _ann.ResolvedOf(callee));
         }
 
         return result;
@@ -740,9 +742,9 @@ public sealed class TypeChecker
         if (local is not null)
         {
             var r = new ResolvedLocal(local);
-            id.Resolved = r;
-            c.Resolved = r;
-            id.Ty = local.Type;
+            _ann.SetResolved(id, r);
+            _ann.SetResolved(c, r);
+            _ann.SetTy(id, local.Type);
             return CheckIndirectCall(c, local.Type, id.Span);
         }
 
@@ -750,9 +752,9 @@ public sealed class TypeChecker
         if (_tables.Functions.TryGetValue(id.Name, out var fn))
         {
             var r = new ResolvedFunction(fn);
-            id.Resolved = r;
-            c.Resolved = r;
-            id.Ty = FnTypeOf(fn);
+            _ann.SetResolved(id, r);
+            _ann.SetResolved(c, r);
+            _ann.SetTy(id, FnTypeOf(fn));
             CheckArgs(c, fn.Params.Select(p => p.Type).ToList(), $"函数 '{fn.Name}'");
             return fn.ReturnType;            // 可能是 null（无返回值）
         }
@@ -762,8 +764,8 @@ public sealed class TypeChecker
         if (builtin is not null)
         {
             var r = new ResolvedBuiltin(builtin.Id);
-            id.Resolved = r;
-            c.Resolved = r;
+            _ann.SetResolved(id, r);
+            _ann.SetResolved(c, r);
             CheckArgs(c, builtin.ParamTypes, $"内建函数 '{builtin.Name}'");
             return builtin.ReturnType;       // null
         }
@@ -784,10 +786,10 @@ public sealed class TypeChecker
         // struct 上同名字段（且字段是 fn 类型）→ 间接调用
         if (recv is TyStruct s && s.Sym.Field(fe.Name) is { } field)
         {
-            fe.Resolved = new ResolvedField(field);
-            fe.Ty = field.Type;
+            _ann.SetResolved(fe, new ResolvedField(field));
+            _ann.SetTy(fe, field.Type);
             var r = new ResolvedField(field);
-            c.Resolved = r;
+            _ann.SetResolved(c, r);
             if (field.Type is TyFn ff)
                 return CheckIndirectFn(c, ff);
             return Error(DiagnosticCodes.OperatorNotApplicable,
@@ -805,9 +807,9 @@ public sealed class TypeChecker
         Resolution res = recv is TyDyn d
             ? new ResolvedVirtualCall(d.Sym, method.Slot)
             : new ResolvedMethod(method);
-        fe.Resolved = res;
-        fe.Ty = new TyFn(method.Params.Select(p => p.Type).ToList(), method.ReturnType);   // 方法的签名类型
-        c.Resolved = res;
+        _ann.SetResolved(fe, res);
+        _ann.SetTy(fe, new TyFn(method.Params.Select(p => p.Type).ToList(), method.ReturnType));   // 方法的签名类型
+        _ann.SetResolved(c, res);
 
         CheckArgs(c, method.Params.Select(p => p.Type).ToList(), $"方法 '{method.Name}'");
         return method.ReturnType;
@@ -824,7 +826,7 @@ public sealed class TypeChecker
 
     private Ty? CheckIndirectFn(CallExpr c, TyFn fn)
     {
-        c.Resolved ??= new ResolvedIndirect();
+        if (_ann.ResolvedOf(c) is null) _ann.SetResolved(c, new ResolvedIndirect());
         CheckArgs(c, fn.Params, "函数值");
         return fn.Return;
     }
@@ -898,7 +900,7 @@ public sealed class TypeChecker
             return Error(DiagnosticCodes.UndefinedType, $"未定义的类型 '{sl.TypeName}'", sl.Span);
         }
 
-        sl.Resolved = new ResolvedStructLiteral(st);
+        _ann.SetResolved(sl, new ResolvedStructLiteral(st));
         var seen = new HashSet<string>();
 
         foreach (var init in sl.Inits)

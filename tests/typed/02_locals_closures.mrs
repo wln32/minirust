@@ -1,0 +1,29 @@
+struct S {
+    v: i32
+}
+
+trait T {
+    fn m(self) -> i32
+}
+
+impl T for S {
+    fn m(self) -> i32 {
+        let w = self.v
+        return w
+    }
+}
+
+fn outer(x: i32) -> i32 {
+    let n = 0
+    let f = fn(k: i32) -> i32 {
+        return k + n
+    }
+    let g = fn() {
+        n = 1
+    }
+    g()
+    for {
+        break
+    }
+    return f(x)
+}

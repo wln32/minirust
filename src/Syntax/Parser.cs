@@ -112,11 +112,11 @@ public sealed class Parser
     {
         var start = Cur.Span.Start;
         Advance();                                     // 'fn'
-        var name = Expect(TokenKind.Ident, "函数名").Text;
+        var nameTok = Expect(TokenKind.Ident, "函数名");
         var parameters = ParseParamList();
         var ret = At(TokenKind.ThinArrow) ? ParseReturnType() : null;
         var body = ParseBlock();
-        return Sp(new FnDecl(name, parameters, ret, body), start);
+        return Sp(new FnDecl(nameTok.Text, parameters, ret, body) { NameSpan = nameTok.Span }, start);
     }
 
     private TypeRef ParseReturnType()
@@ -155,7 +155,7 @@ public sealed class Parser
     {
         var start = Cur.Span.Start;
         Advance();                                     // 'struct'
-        var name = Expect(TokenKind.Ident, "结构体名").Text;
+        var structNameTok = Expect(TokenKind.Ident, "结构体名");
         Expect(TokenKind.LBrace, " '{'");
         var fields = new List<FieldDecl>();
         SkipSemis();
@@ -173,14 +173,14 @@ public sealed class Parser
             if (_p == before) Advance();
         }
         Expect(TokenKind.RBrace, " '}'");
-        return Sp(new StructDecl(name, fields), start);
+        return Sp(new StructDecl(structNameTok.Text, fields) { NameSpan = structNameTok.Span }, start);
     }
 
     private TraitDecl ParseTraitDecl()
     {
         var start = Cur.Span.Start;
         Advance();                                     // 'trait'
-        var name = Expect(TokenKind.Ident, "trait 名").Text;
+        var traitNameTok = Expect(TokenKind.Ident, "trait 名");
         Expect(TokenKind.LBrace, " '{'");
         var items = new List<TraitItem>();
         SkipSemis();
@@ -195,23 +195,23 @@ public sealed class Parser
             }
             var itemStart = Cur.Span.Start;
             Advance();                                 // 'fn'
-            var itemName = Expect(TokenKind.Ident, "方法名").Text;
+            var itemNameTok = Expect(TokenKind.Ident, "方法名");
             var parameters = ParseParamList();
             var ret = At(TokenKind.ThinArrow) ? ParseReturnType() : null;
             var body = At(TokenKind.LBrace) ? ParseBlock() : null;
-            items.Add(Sp(new TraitItem(itemName, parameters, ret, body), itemStart));
+            items.Add(Sp(new TraitItem(itemNameTok.Text, parameters, ret, body) { NameSpan = itemNameTok.Span }, itemStart));
             SkipSemis();
             if (_p == before) Advance();
         }
         Expect(TokenKind.RBrace, " '}'");
-        return Sp(new TraitDecl(name, items), start);
+        return Sp(new TraitDecl(traitNameTok.Text, items) { NameSpan = traitNameTok.Span }, start);
     }
 
     private ImplDecl ParseImplDecl()
     {
         var start = Cur.Span.Start;
         Advance();                                     // 'impl'
-        var traitName = Expect(TokenKind.Ident, "trait 名").Text;
+        var traitNameTok = Expect(TokenKind.Ident, "trait 名");
         Expect(TokenKind.KwFor, " 'for'");
         var targetType = ParseType();                  // 完整类型：i32 / Point / [i32] / [i32; 5] / …
         Expect(TokenKind.LBrace, " '{'");
@@ -226,7 +226,7 @@ public sealed class Parser
             if (_p == before) Advance();
         }
         Expect(TokenKind.RBrace, " '}'");
-        return Sp(new ImplDecl(traitName, targetType, fns), start);
+        return Sp(new ImplDecl(traitNameTok.Text, targetType, fns) { TraitNameSpan = traitNameTok.Span }, start);
     }
 
     // ── 类型 ──────────────────────────────────────────────────────────
@@ -276,8 +276,8 @@ public sealed class Parser
             case TokenKind.KwDyn:
             {
                 Advance();                             // 'dyn'
-                var traitName = Expect(TokenKind.Ident, "trait 名").Text;
-                return Sp(new DynTypeRef(traitName), start);
+                var dynNameTok = Expect(TokenKind.Ident, "trait 名");
+                return Sp(new DynTypeRef(dynNameTok.Text) { TraitNameSpan = dynNameTok.Span }, start);
             }
             case TokenKind.Ident:
                 return Sp(new NamedTypeRef(Advance().Text), start);
@@ -377,14 +377,14 @@ public sealed class Parser
     {
         var start = Cur.Span.Start;
         Advance();                                     // 'let'
-        var name = Expect(TokenKind.Ident, "变量名").Text;
+        var nameTok = Expect(TokenKind.Ident, "变量名");
         TypeRef? ty = null;
         if (Match(TokenKind.Colon)) ty = ParseType();
         if (!Match(TokenKind.Assign))
             Error("E0109", "let 必须写 '= 初值'（本语言没有默认值）", Cur.Span);
         var init = ParseExpr();
         if (consumeSemi) ExpectStmtSemi();
-        return Sp(new LetStmt(name, ty, init), start);
+        return Sp(new LetStmt(nameTok.Text, ty, init) { NameSpan = nameTok.Span }, start);
     }
 
     private IfStmt ParseIfStmt()
@@ -483,18 +483,18 @@ public sealed class Parser
     {
         var start = Cur.Span.Start;
         Advance();                                     // 'break'
-        var label = At(TokenKind.Ident) ? Advance().Text : null;
+        var labelTok = At(TokenKind.Ident) ? Advance() : null;
         ExpectStmtSemi();
-        return Sp(new BreakStmt(label), start);
+        return Sp(new BreakStmt(labelTok?.Text) { LabelSpan = labelTok?.Span ?? default }, start);
     }
 
     private Stmt ParseContinueStmt()
     {
         var start = Cur.Span.Start;
         Advance();                                     // 'continue'
-        var label = At(TokenKind.Ident) ? Advance().Text : null;
+        var labelTok = At(TokenKind.Ident) ? Advance() : null;
         ExpectStmtSemi();
-        return Sp(new ContinueStmt(label), start);
+        return Sp(new ContinueStmt(labelTok?.Text) { LabelSpan = labelTok?.Span ?? default }, start);
     }
 
     // ── 表达式（Pratt）────────────────────────────────────────────────
@@ -581,8 +581,8 @@ public sealed class Parser
             if (At(TokenKind.Dot))
             {
                 Advance();                             // '.'
-                var name = Expect(TokenKind.Ident, "字段名或方法名").Text;
-                left = Sp(new FieldExpr(left, name), left.Span.Start);
+                var memberTok = Expect(TokenKind.Ident, "字段名或方法名");
+                left = Sp(new FieldExpr(left, memberTok.Text) { NameSpan = memberTok.Span }, left.Span.Start);
             }
             else if (At(TokenKind.LParen))
             {
