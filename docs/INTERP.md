@@ -197,6 +197,14 @@ Value CopyIfValueType(Value v, Ty t)
 
 **内建函数**：`print` / `println`（写 stdout）/ `panic(msg)`（抛 `MinirustPanic`）。
 
+> ⚠️ **`print` / `println` 的参数可以是任意类型**（sema 只查个数、不查类型，见 `docs/SEMA.md` 的 prelude 段）。
+> 运行期怎么把它变文本（建议，和 `show()` 保持一致）：
+>   · 基础类型 / `string` → 内建 `Show` 的格式（整数原样、`f64` 整数部分不带 `.0`、`bool` 打 `true`/`false`、`string` 原样）
+>   · `struct` / `dyn` → 有 `impl Show` 就用它；**没有就用一个默认 dump**（例如 `Point { x: 1, y: 2 }`）—— 因为 sema 已经放行了，运行期不能崩
+>   · 数组 / 切片 → 元素逐个格式化（`[1, 2, 3]`）
+>   · 闭包 / 函数值 → 打个占位（`<fn>`）
+>   · `println` 在末尾补 `\n`；两者都**没有返回值**（所以仍不能用在值位置 → E0310）
+
 **内建方法**：靠 `MethodSymbol.IsBuiltin` 显式判别（不再靠"ImplFn 为空且没有默认实现"去猜）：
 
 ```text

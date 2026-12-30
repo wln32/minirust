@@ -320,6 +320,8 @@ CLI：`minirust check` 升级为 词法+语法+语义；建议再加 `minirust t
 | **D7** ✅已定 | 语句位置允许哪些表达式 | **只允许赋值与调用**（裸 `a + b` → E0313） | — |
 | **D8** ✅已定（v0.10 落地） | 能给基础类型 impl 吗 | **允许**，而且目标是**完整类型**：struct 名 / 基础类型 / `[T]` / `[T; N]` 都行；`dyn Trait` 与 `fn` 类型报 E0409 | — |
 
+> **内建函数**：`print` / `println` **接受任意类型的 1 个参数**（`BuiltinFn.AnyArg`，只查个数不查类型，方便打任意结果）；`panic(msg)` 仍只收 `string`。三者都没有返回值。
+>
 > **D1 已定（v0.5）：暂时内建。** `Prelude` 里注册 trait `Show { fn show(self) -> string }` 与 `Len { fn len(self) -> i32 }`；内建实现**不建 ImplSymbol**，而是按类型形状判定（`show` ← u8/i32/i64/f64/bool/string；`len` ← string / [T] / [T; N]），入口是 `Prelude.TryBuiltinMethod`。等模块系统落地，把这块搬进 `prelude.mrs` 即可，方法解析路径不用改。
 >
 > **D2 / D7 已定（v0.6）**：`s[i]` 返回 `u8`（字节语义）；语句位置只允许赋值与调用。

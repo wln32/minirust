@@ -79,7 +79,7 @@ minirust test tests      # 显式指定目录
 | `02_locals_closures.mrs` | `self` 及其字段、`let` 的 NameSpan、闭包类型 `fn(i32) -> i32`、**捕获标记 `(captured)`**、`for{break}` 的控制流 |
 | `03_index_cast_labels.mrs` | 下标（数组 / 切片 / string→u8）、切片（`[i32]` / `string`）、`as` 数值 + `dyn T as P`、`is`、`struct 字面量`、数组上的内建 `len (builtin)`；名字 span：`dyn T` 的 trait 名、`continue outer` / `break outer` 的标签 |
 
-### sema/（25）—— Pass 0 + 1 + 2 + 3 + 4，测报错是否准确
+### sema/（26）—— Pass 0 + 1 + 2 + 3 + 4，测报错是否准确
 | 文件 | 覆盖 |
 |---|---|
 | `01_ok.mrs` | 四张表 + 方法表全对：函数 id、字段下标、虚表槽位、默认实现走 trait 侧、内建 trait 已注册 |
@@ -101,6 +101,7 @@ minirust test tests      # 显式指定目录
 | `17_statements.mrs` | D7：E0313 裸表达式、E0306 非 lvalue、E0308 条件非 bool、E0301 赋值不符、复合赋值 |
 | `18_is_as.mrs` | 数值互转、显式装箱 `p as dyn Shape`、向下转型、E0301 未实现 trait 的转型、E0309 非引用类型 is |
 | `19_closures.mrs` | 闭包类型、闭包赋给 fn 类型、E0301 闭包签名不符、E0310 无返回值闭包、struct 里存闭包再调用；黄金文件里有 `Captured (1)` 段锁住捕获标记 |
+| `26_println.mrs` | **`print/println` 接受任意类型**：i32 · f64 · string · bool · struct · 数组 · 切片 · `dyn` · 字面量 `'中'` · `show()` 结果 · `1 + 2` 都过；但仍然是无返回值（值位置 → E0310）、参数个数仍查（0 个 / 2 个 → E0311）、无返回值调用当实参 → E0310 |
 | `25_misc_rules.mrs` | trait 默认体里摸 `self.x` → E0205（self 是 dyn，没有字段）；`self = p` → E0306；**无返回值调用当条件** → E0310；**无返回类型的闭包写 `return 1`** → E0307；而 `(p.touch)()` / `(p.v)` / `let g: fn(i32) -> i32 = fn(...)` 合法 |
 | `24_scoping.mrs` | **D3 作用域**：嵌套块里 `let x` 遮蔽合法（内层是 string、外层是 i32）、**同块重名** → E0207 ×2、**for-init 里的 `let i` 出了循环就不可见** → E0201 |
 | `23_char_literals.mrs` | 字符字面量定型：`'a'` 进 u8 ✓、`'中'` 进 u8 ✗ E0303（报错带码点 20013）、`'中'` 进 i32/i64 ✓、`'\x41'` · `'\u{4E2D}'` · `'😀'` ✓、无注解默认 i32、`'a' + 1` ✓、`let l: f64 = 'a'` ✗ E0302、`-'a'` 进 u8 ✗ E0303 |

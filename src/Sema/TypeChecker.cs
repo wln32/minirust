@@ -814,6 +814,19 @@ public sealed class TypeChecker
             var r = new ResolvedBuiltin(builtin.Id);
             _ann.SetResolved(id, r);
             _ann.SetResolved(c, r);
+
+            // print / println：参数接受**任意类型** —— 只查个数，不查类型
+            // （实参不带期望类型，所以 println(1) 里的 1 走默认 i32；println('中') 也一样）
+            if (builtin.AnyArg)
+            {
+                var arity = builtin.ParamTypes.Count;      // print / println 都是 1 个
+                if (c.Args.Count != arity)
+                    return Error(DiagnosticCodes.ArgCountMismatch,
+                        $"内建函数 '{builtin.Name}' 需要 {arity} 个参数，实际给了 {c.Args.Count} 个", c.Span);
+                Value(c.Args[0]);
+                return null;                 // 无返回值
+            }
+
             CheckArgs(c, builtin.ParamTypes, $"内建函数 '{builtin.Name}'");
             return builtin.ReturnType;       // null
         }

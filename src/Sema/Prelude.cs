@@ -26,8 +26,12 @@ public enum BuiltinId
     Panic,
 }
 
-/// <summary>一个内建函数的签名。ReturnType 为 null = 无返回值。</summary>
-public sealed record BuiltinFn(BuiltinId Id, string Name, IReadOnlyList<Ty> ParamTypes, Ty? ReturnType);
+/// <summary>
+/// 一个内建函数的签名。ReturnType 为 null = 无返回值。
+/// AnyArg = true 表示**参数接受任意类型**（print / println：方便打任意结果，类型检查只查个数）。
+/// </summary>
+public sealed record BuiltinFn(BuiltinId Id, string Name, IReadOnlyList<Ty> ParamTypes, Ty? ReturnType,
+                               bool AnyArg = false);
 
 public static class Prelude
 {
@@ -38,8 +42,10 @@ public static class Prelude
 
     public static readonly IReadOnlyList<BuiltinFn> Functions = new BuiltinFn[]
     {
-        new(BuiltinId.Print,   "print",   new Ty[] { new TyString() }, null),
-        new(BuiltinId.Println, "println", new Ty[] { new TyString() }, null),
+        // print / println：接受**任意类型**的 1 个参数（AnyArg）—— 想打印什么都能打
+        new(BuiltinId.Print,   "print",   new Ty[] { new TyString() }, null, AnyArg: true),
+        new(BuiltinId.Println, "println", new Ty[] { new TyString() }, null, AnyArg: true),
+        // panic 仍然只收 string
         new(BuiltinId.Panic,   "panic",   new Ty[] { new TyString() }, null),
     };
 

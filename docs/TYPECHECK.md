@@ -236,7 +236,7 @@ _nextSlot              ← 槽号分配器
 
 | `Callee` | 判定顺序 | 回写 |
 |---|---|---|
-| `IdentExpr(name)` | ① 局部变量且类型是 `TyFn` → **间接调用** ② `Functions[name]` → 直接调用 ③ `Prelude.Find(name)` → 内建（`print/println/panic`） ④ 都不中 → **E0203** | `ResolvedLocal` / `ResolvedFunction` / `ResolvedBuiltin` |
+| `IdentExpr(name)` | ① 局部变量且类型是 `TyFn` → **间接调用** ② `Functions[name]` → 直接调用 ③ `Prelude.Find(name)` → 内建（`print/println/panic`）。其中 `print` / `println` 的参数**接受任意类型**（`BuiltinFn.AnyArg`）：只查个数（1 个），实参不带期望类型（所以 `println(1)` 里的 `1` 走默认 `i32`）；`panic` 仍只收 `string` ④ 都不中 → **E0203** | `ResolvedLocal` / `ResolvedFunction` / `ResolvedBuiltin` |
 | `FieldExpr(x, f)` | 方法调用，走 §9 | `ResolvedMethod` / `ResolvedVirtualCall` |
 | `ParenExpr` | 拆掉括号再判 | 同上 |
 | 其他表达式 | 该表达式的类型必须是 `TyFn`，否则 **E0304** | `ResolvedIndirect` |

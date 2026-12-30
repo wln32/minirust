@@ -1,0 +1,29 @@
+Functions (2)
+  [ 0] fn noret(x: i32)  slots=1
+  [ 1] fn main()  slots=6
+Structs (1)
+  struct Point { #0 x: f64; #1 y: f64 }
+Traits (3)
+  trait Len { slot0 len(self) -> i32 {内建} }
+  trait Shape { slot0 area(self) -> f64 }
+  trait Show { slot0 show(self) -> string {内建} }
+Impls (1)
+  impl Shape for Point { area@slot0 slots=1 }
+Methods (1)
+  Point -> area@slot0 impl
+Captured (0)
+== diagnostics ==
+26_println.mrs:42:16: error E0310: 这里需要一个值，但该调用没有返回值
+        let bad1 = println(1)
+                   ^~~~~~~~~~
+    提示: 没有 -> 的函数只能当语句用
+26_println.mrs:44:5: error E0311: 内建函数 'println' 需要 1 个参数，实际给了 0 个
+        println()
+        ^~~~~~~~~
+26_println.mrs:45:5: error E0311: 内建函数 'println' 需要 1 个参数，实际给了 2 个
+        println(1, 2)
+        ^~~~~~~~~~~~~
+26_println.mrs:47:13: error E0310: 这里需要一个值，但该调用没有返回值
+        println(noret(1))
+                ^~~~~~~~
+    提示: 没有 -> 的函数只能当语句用

@@ -1,0 +1,48 @@
+struct Point {
+    x: f64
+    y: f64
+}
+
+trait Shape {
+    fn area(self) -> f64
+}
+
+impl Shape for Point {
+    fn area(self) -> f64 {
+        return 9.0
+    }
+}
+
+fn noret(x: i32) {
+}
+
+// println / print 接受**任意类型**的 1 个参数
+fn main() {
+    let n = 42
+    let p = Point { x: 1.0, y: 2.0 }
+    let a: [i32; 3] = [1, 2, 3]
+    let s = a[0..2]
+    let d: dyn Shape = p
+
+    println(1)
+    println(1.5)
+    println("hello")
+    println(true)
+    println(n)
+    println(p)
+    println(a)
+    println(s)
+    println(d)
+    println('中')
+    println(n.show())
+    println(1 + 2)
+    print("x")
+
+    // 但它仍然是无返回值的 void 函数
+    let bad1 = println(1)
+    // 参数个数仍然要查
+    println()
+    println(1, 2)
+    // 无返回值的调用不能当 println 的实参
+    println(noret(1))
+}
