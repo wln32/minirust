@@ -489,7 +489,8 @@ minirust selftest [目录]      # 用 docs/samples 做回归
 已留好的接口：`Ast.cs` 语义槽位齐全（`Param.Type == null` 表示 self、`ErrorTypeRef` / `ErrorExpr` 占位、AssignExpr 只能出现在语句位这条约束留给检查器）；`Node.Span` 由 `Parser.Sp()` 统一填充。
 prelude 相关（string 的 + 拼接、show() / len()）按 §10 暂缓，等类型检查阶段一起定。
 
-**语义分析的完整步骤见 `docs/SEMA.md`**（Pass 0–5、规则表、诊断码分段、待定决策 D1–D8、手写清单）。
+**语义分析的完整步骤见 `docs/SEMA.md`**（Pass 0–5、规则表、诊断码分段、决策 D1–D14、手写清单）；
+**Pass 3 的逐条规则见 `docs/TYPECHECK.md`**；**解释器设计（含运行时语义：溢出/越界 panic、退出码 101）见 `docs/INTERP.md`**。
 
 ---
 

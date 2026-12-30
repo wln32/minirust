@@ -328,7 +328,9 @@ CLI：`minirust check` 升级为 词法+语法+语义；建议再加 `minirust t
 >
 > **D9 / D10 / D11 已定（v0.6）**：`==` 只支持 整数/f64/bool/string/struct/dyn（数组·切片·函数不可比较）；`x is dyn Trait` 不查实现性；`s[i]` 是**临时**的字节索引。详见 `docs/TYPECHECK.md` §19。
 >
-> **D1–D11 全部有结论**，Pass 3 可以开工。
+> **D1–D11 全部有结论**（Pass 3 已落地）。
+>
+> **D12 / D13 / D14 已定（v0.14，按 Rust 语义）**：整数溢出 → **panic**（Rust debug 语义；`as` 转换不 panic，f64→整数饱和）；越界/除零/字符串非字符边界切片 → **panic**；panic 走 stderr、**退出码 101**（编译错误 1、正常 0）。细则与解释器设计见 **`docs/INTERP.md` §11**。
 
 ---
 
