@@ -718,12 +718,19 @@ public sealed class TypeChecker
     {
         var callee = Unparen(c.Callee);
 
-        if (callee is IdentExpr id) return CheckNamedCall(c, id);
-        if (callee is FieldExpr fe) return CheckMethodCall(c, fe);
+        Ty? result;
+        if (callee is IdentExpr id) result = CheckNamedCall(c, id);
+        else if (callee is FieldExpr fe) result = CheckMethodCall(c, fe);
+        else result = CheckIndirectCall(c, Value(c.Callee), c.Callee.Span);   // 其他：必须是 fn 类型的值
 
-        // 其他表达式：必须是 fn 类型的值
-        var ft = Value(c.Callee);
-        return CheckIndirectCall(c, ft, c.Callee.Span);
+        // Unparen 跳过了括号节点，但 ParenExpr 也是 Node：把 Ty / Resolved 从内层补上去
+        for (var node = c.Callee; node is ParenExpr p; node = p.Inner)
+        {
+            p.Ty = callee.Ty;
+            p.Resolved = callee.Resolved;
+        }
+
+        return result;
     }
 
     private Ty? CheckNamedCall(CallExpr c, IdentExpr id)
@@ -799,6 +806,7 @@ public sealed class TypeChecker
             ? new ResolvedVirtualCall(d.Sym, method.Slot)
             : new ResolvedMethod(method);
         fe.Resolved = res;
+        fe.Ty = new TyFn(method.Params.Select(p => p.Type).ToList(), method.ReturnType);   // 方法的签名类型
         c.Resolved = res;
 
         CheckArgs(c, method.Params.Select(p => p.Type).ToList(), $"方法 '{method.Name}'");

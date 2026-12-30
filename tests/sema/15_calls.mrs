@@ -13,6 +13,8 @@ fn f(x: i64) {
     let ok1 = add(1, 2)
     let ok2 = add(x as i32, 2)
     let ok3 = apply(fn(v: i32) -> i32 { return v + 1 }, 5)
+    let ok4 = (add)(1, 2)
+    let ok5 = (fn(v: i32) -> i32 { return v })(1)
     noret(1)
     let bad1 = noret(1)
     let bad2 = add(1)

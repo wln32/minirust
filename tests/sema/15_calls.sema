@@ -11,34 +11,34 @@ Impls (0)
 Methods (0)
 Captured (0)
 == diagnostics ==
-15_calls.mrs:17:16: error E0310: 这里需要一个值，但该调用没有返回值
+15_calls.mrs:19:16: error E0310: 这里需要一个值，但该调用没有返回值
         let bad1 = noret(1)
                    ^~~~~~~~
     提示: 没有 -> 的函数只能当语句用
-15_calls.mrs:18:16: error E0311: 函数 'add' 需要 2 个参数，实际给了 1 个
+15_calls.mrs:20:16: error E0311: 函数 'add' 需要 2 个参数，实际给了 1 个
         let bad2 = add(1)
                    ^~~~~~
-15_calls.mrs:19:16: error E0311: 函数 'add' 需要 2 个参数，实际给了 3 个
+15_calls.mrs:21:16: error E0311: 函数 'add' 需要 2 个参数，实际给了 3 个
         let bad3 = add(1, 2, 3)
                    ^~~~~~~~~~~~
-15_calls.mrs:20:20: error E0301: 类型不匹配：期望 i32，实际 string
+15_calls.mrs:22:20: error E0301: 类型不匹配：期望 i32，实际 string
         let bad4 = add("a", "b")
                        ^~~
     提示: 本语言没有隐式数值转换，需要显式 as
-15_calls.mrs:20:25: error E0301: 类型不匹配：期望 i32，实际 string
+15_calls.mrs:22:25: error E0301: 类型不匹配：期望 i32，实际 string
         let bad4 = add("a", "b")
                             ^~~
     提示: 本语言没有隐式数值转换，需要显式 as
-15_calls.mrs:22:16: error E0311: 函数值 需要 2 个参数，实际给了 1 个
+15_calls.mrs:24:16: error E0311: 函数值 需要 2 个参数，实际给了 1 个
         let bad5 = h(1)
                    ^~~~
-15_calls.mrs:24:16: error E0310: 这里需要一个值，但该调用没有返回值
+15_calls.mrs:26:16: error E0310: 这里需要一个值，但该调用没有返回值
         let bad6 = println("ok")
                    ^~~~~~~~~~~~~
     提示: 没有 -> 的函数只能当语句用
-15_calls.mrs:25:5: error E0203: 未定义的函数 'unknown'
+15_calls.mrs:27:5: error E0203: 未定义的函数 'unknown'
         unknown(1)
         ^~~~~~~
-15_calls.mrs:27:5: error E0304: 只有 fn 类型的值才能调用，这里是 i32
+15_calls.mrs:29:5: error E0304: 只有 fn 类型的值才能调用，这里是 i32
         add(1, 2)
         ^~~

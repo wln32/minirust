@@ -557,6 +557,16 @@ public sealed class Parser
         {
             var start = Cur.Span.Start;
             var op = Advance().Kind;
+
+            // -9223372036854775808 是 i64 的最小值，而 9223372036854775808 单独放不进 long。
+            // 所以"负号 + 字面量"要一起看（C / Rust 也是这么处理的），否则 i64 最小值根本写不出来。
+            if (op == TokenKind.Minus && At(TokenKind.IntLit)
+                && Cur.Text.Replace("_", "") == "9223372036854775808")
+            {
+                var litTok = Advance();
+                return Sp(new IntLitExpr(long.MinValue, "-" + litTok.Text), start);
+            }
+
             var operand = ParseUnary();
             return Sp(new UnaryExpr(op, operand), start);
         }
