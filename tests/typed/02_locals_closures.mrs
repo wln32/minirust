@@ -27,3 +27,15 @@ fn outer(x: i32) -> i32 {
     }
     return f(x)
 }
+
+// 嵌套闭包：内层抓了外层的变量 x，夹在中间的 outer 也必须记上（槽位是共用的）
+fn nested() -> i32 {
+    let x = 1
+    let outer = fn() -> i32 {
+        let inner = fn() -> i32 {
+            return x
+        }
+        return inner()
+    }
+    return outer()
+}

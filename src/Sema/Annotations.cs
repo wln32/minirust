@@ -10,6 +10,18 @@ public sealed class Annotation
 
     /// <summary>名字 / 调用 / 字段的解析结果：Resolution 的子类（LetStmt 上是 ResolvedLocal）。</summary>
     public object? Resolved { get; set; }
+
+    /// <summary>
+    /// 只对 ClosureExpr 有：这个闭包捕获了外层哪些局部变量（含**传递**捕获 ——
+    /// 内层闭包抓了外层的变量时，夹在中间的闭包也要列上，因为槽位是共用的）。
+    /// </summary>
+    public IReadOnlyList<LocalSymbol>? Captures { get; set; }
+
+    /// <summary>
+    /// 只对 ClosureExpr 有：调用这个闭包时要开的帧大小。闭包的形参/局部用的是**它所在函数**
+    /// 的槽位空间（编号从那个空间继续排），所以帧大小 = 那个函数的 SlotCount。
+    /// </summary>
+    public int FrameSize { get; set; }
 }
 
 /// <summary>
@@ -45,6 +57,15 @@ public sealed class Annotations
     {
         if (resolved is null) return;
         Slot(node).Resolved = resolved;
+    }
+
+    public IReadOnlyList<LocalSymbol>? CapturesOf(Node node) => Get(node)?.Captures;
+
+    public void SetClosureInfo(Node node, IReadOnlyList<LocalSymbol> captures, int frameSize)
+    {
+        var a = Slot(node);
+        a.Captures = captures;
+        a.FrameSize = frameSize;
     }
 
     private Annotation Slot(Node node)

@@ -25,7 +25,10 @@ public static class TypedDump
         {
             var ty = ann.Ty is null ? "-" : TyDisplay.Print(ann.Ty);
             var name = NameSpanOf(node) is { } ns ? $" name=[{ns.Start}..{ns.End}]" : "";
-            sb.Append($"  [{node.Span.Start,5}..{node.Span.End,5}] {KindOf(node),-14} ty={ty,-16} {Describe(ann.Resolved)}{name}\n");
+            var closure = ann.Captures is { } caps
+                ? $" captures=[{string.Join(", ", caps.Select(l => $"{l.Name}@{l.Slot}"))}] frame={ann.FrameSize}"
+                : "";
+            sb.Append($"  [{node.Span.Start,5}..{node.Span.End,5}] {KindOf(node),-14} ty={ty,-16} {Describe(ann.Resolved)}{name}{closure}\n");
         }
 
         return sb.ToString();
@@ -76,7 +79,7 @@ public static class TypedDump
         ResolvedFunction fn => $"fn {fn.Fn.Name}",
         ResolvedBuiltin b => $"builtin {b.Id}",
         ResolvedField f => $"field {f.Field.Name}#{f.Field.Index}",
-        ResolvedMethod m => $"method {m.Method.Name}",
+        ResolvedMethod m => $"method {m.Method.Name}{(m.Method.IsBuiltin ? " (builtin)" : "")}",
         ResolvedVirtualCall v => $"virtual {v.Trait.Name}@{v.Slot}",
         ResolvedIndirect => "indirect",
         ResolvedStructLiteral s => $"struct-lit {s.Struct.Name}",

@@ -2,13 +2,13 @@ Functions (0)
 Structs (1)
   struct R { #0 v: i32 }
 Traits (4)
-  trait Len { slot0 len(self) -> i32 }
+  trait Len { slot0 len(self) -> i32 {内建} }
   trait P { slot0 go(self) -> i32 }
   trait Q { slot0 go(self) -> i32 }
-  trait Show { slot0 show(self) -> string }
+  trait Show { slot0 show(self) -> string {内建} }
 Impls (2)
-  impl P for R { go@slot0 }
-  impl Q for R { go@slot0 }
+  impl P for R { go@slot0 slots=1 }
+  impl Q for R { go@slot0 slots=1 }
 Methods (1)
   R -> go@slot0 impl
 Captured (0)

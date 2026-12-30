@@ -5,7 +5,8 @@
   ImplDecl       T            [65..66]
   ImplFn         m            [82..83]
   FnDecl         outer        [151..156]
-== annotations (20) ==
+  FnDecl         nested       [392..398]
+== annotations (31) ==
   [  107..  130] Let            ty=-                local w@slot1 name=[111..112]
   [  115..  119] Self           ty=S                self
   [  115..  121] Field          ty=i32              field v#0 name=[120..121]
@@ -13,12 +14,12 @@
   [  178..  192] Let            ty=-                local n@slot1 (captured) name=[182..183]
   [  186..  187] IntLit         ty=i32              
   [  192..  251] Let            ty=-                local f@slot3 name=[196..197]
-  [  200..  246] Closure        ty=fn(i32) -> i32   
+  [  200..  246] Closure        ty=fn(i32) -> i32    captures=[n@1] frame=5
   [  235..  236] Ident          ty=i32              local k@slot2
   [  235..  240] Binary         ty=i32              
   [  239..  240] Ident          ty=i32              local n@slot1 (captured)
   [  251..  290] Let            ty=-                local g@slot4 name=[255..256]
-  [  259..  285] Closure        ty=fn()             
+  [  259..  285] Closure        ty=fn()              captures=[n@1] frame=5
   [  274..  275] Ident          ty=i32              local n@slot1 (captured)
   [  278..  279] IntLit         ty=i32              
   [  290..  291] Ident          ty=fn()             local g@slot4
@@ -26,5 +27,16 @@
   [  335..  336] Ident          ty=fn(i32) -> i32   local f@slot3
   [  335..  339] Call           ty=i32              local f@slot3
   [  337..  338] Ident          ty=i32              local x@slot0
+  [  414..  428] Let            ty=-                local x@slot0 (captured) name=[418..419]
+  [  422..  423] IntLit         ty=i32              
+  [  428..  552] Let            ty=-                local outer@slot2 name=[432..437]
+  [  440..  547] Closure        ty=fn() -> i32       captures=[x@0] frame=3
+  [  462..  527] Let            ty=-                local inner@slot1 name=[466..471]
+  [  474..  518] Closure        ty=fn() -> i32       captures=[x@0] frame=3
+  [  507..  508] Ident          ty=i32              local x@slot0 (captured)
+  [  534..  539] Ident          ty=fn() -> i32      local inner@slot1
+  [  534..  541] Call           ty=i32              local inner@slot1
+  [  559..  564] Ident          ty=fn() -> i32      local outer@slot2
+  [  559..  566] Call           ty=i32              local outer@slot2
 == diagnostics ==
 (none)

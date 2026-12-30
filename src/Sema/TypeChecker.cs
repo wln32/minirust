@@ -33,6 +33,12 @@ public sealed class TypeChecker
     private int _nextSlot;
     private int _closureDepth;
 
+    /// <summary>第 i 项 = 第 (i+1) 层闭包捕获到的局部变量（下标与闭包层级对应）。</summary>
+    private readonly List<HashSet<LocalSymbol>> _closureCaptures = new();
+
+    /// <summary>当前函数体里遇到的所有闭包，收尾时统一补上 FrameSize。</summary>
+    private readonly List<(ClosureExpr Node, IReadOnlyList<LocalSymbol> Captures)> _bodyClosures = new();
+
     // ── 当前函数上下文 ────────────────────────────────────────────────
     private Ty? _returnType;                 // null = 无返回值
     private string _currentName = "";        // 报错时显示（闭包里会临时改成"闭包"）
@@ -58,6 +64,7 @@ public sealed class TypeChecker
             foreach (var p in fn.Params) DeclareLocal(p.Name, p.Type, p.DeclSpan);
             CheckBlock(fn.Ast.Body);
             PopScope();
+            fn.SlotCount = FinishBody();
         }
 
         foreach (var tr in _tables.Traits.Values)
@@ -76,6 +83,7 @@ public sealed class TypeChecker
                 foreach (var p in m.Params) DeclareLocal(p.Name, p.Type, p.DeclSpan);
                 CheckBlock(item.DefaultBody);
                 PopScope();
+                m.SlotCount = FinishBody();
             }
         }
 
@@ -90,8 +98,21 @@ public sealed class TypeChecker
                 foreach (var p in m.Params) DeclareLocal(p.Name, p.Type, p.DeclSpan);
                 CheckBlock(m.ImplFn.Body);
                 PopScope();
+                m.SlotCount = FinishBody();
             }
         }
+    }
+
+    /// <summary>
+    /// 一个函数体检查完：返回槽位总数，并把它补给体内所有闭包
+    /// （闭包用同一套槽位空间，所以它的帧大小 = 所在函数的槽位总数）。
+    /// </summary>
+    private int FinishBody()
+    {
+        foreach (var closure in _bodyClosures)
+            _ann.SetClosureInfo(closure.Node, closure.Captures, _nextSlot);
+        _bodyClosures.Clear();
+        return _nextSlot;
     }
 
     private void Begin(string name, Ty? returnType)
@@ -102,6 +123,8 @@ public sealed class TypeChecker
         _nextSlot = 0;
         _closureDepth = 0;
         _scopes.Clear();
+        _closureCaptures.Clear();
+        _bodyClosures.Clear();
     }
 
     // ── 作用域与局部变量 ──────────────────────────────────────────────
@@ -135,11 +158,21 @@ public sealed class TypeChecker
         for (var i = _scopes.Count - 1; i >= 0; i--)
         {
             if (!_scopes[i].Locals.TryGetValue(name, out var local)) continue;
-            // 引用的是更外层（闭包之外）作用域的变量 ⇒ 标记为被捕获
-            if (_scopes[i].ClosureDepth < _closureDepth && !local.Captured)
+
+            // 变量声明在更外层（闭包之外）⇒ 被捕获
+            var declaredDepth = _scopes[i].ClosureDepth;
+            if (declaredDepth < _closureDepth)
             {
-                local.Captured = true;
-                _tables.CapturedLocals.Add(new CapturedLocal(_funcLabel, local));
+                if (!local.Captured)
+                {
+                    local.Captured = true;
+                    _tables.CapturedLocals.Add(new CapturedLocal(_funcLabel, local));
+                }
+
+                // 跨过的每一层闭包都要记上（传递捕获）：槽位是共用的，
+                // 内层闭包要拿到的那个 Cell，必须一层层传下来。
+                for (var level = declaredDepth; level < _closureDepth; level++)
+                    _closureCaptures[level].Add(local);
             }
             return local;
         }
@@ -1044,12 +1077,21 @@ public sealed class TypeChecker
         _currentName = "闭包";
 
         _closureDepth++;                    // 之后查到的外层局部变量会被标记 Captured
+        _closureCaptures.Add(new HashSet<LocalSymbol>());   // 这一层闭包抓了谁
+
         PushScope();
         for (var i = 0; i < cl.Params.Count; i++)
             DeclareLocal(cl.Params[i].Name, paramTypes[i], cl.Params[i].Span);
         CheckBlock(cl.Body);
         PopScope();
+
+        var captures = _closureCaptures[^1].OrderBy(l => l.Slot).ToList();
+        _closureCaptures.RemoveAt(_closureCaptures.Count - 1);
         _closureDepth--;
+
+        // 捕获表先记下，FrameSize 等所在的函数体检查完再补（那时才知道槽位总数）
+        _bodyClosures.Add((cl, captures));
+        _ann.SetClosureInfo(cl, captures, 0);
 
         _returnType = savedReturn;
         _currentName = savedName;

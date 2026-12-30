@@ -73,6 +73,7 @@ public static class Prelude
         {
             ReturnType = returnType,
             Slot = 0,
+            IsBuiltin = true,
         };
         var t = new TraitSymbol(traitName, default, new[] { m });
         m.Trait = t;

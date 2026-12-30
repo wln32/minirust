@@ -2,11 +2,11 @@ Functions (0)
 Structs (1)
   struct S { #0 v: i32 }
 Traits (3)
-  trait Len { slot0 len(self) -> i32 }
-  trait Show { slot0 show(self) -> string }
+  trait Len { slot0 len(self) -> i32 {内建} }
+  trait Show { slot0 show(self) -> string {内建} }
   trait T { slot0 a(self) -> i32 | slot1 b(self, x: i32) -> i32 | slot2 c(self) -> i32 }
 Impls (1)
-  impl T for S { a@slot0, b@slot1, d@? }
+  impl T for S { a@slot0 slots=1, b@slot1 slots=2, d@? slots=1 }
 Methods (1)
   S -> a@slot0 impl | b@slot1 impl
 Captured (0)

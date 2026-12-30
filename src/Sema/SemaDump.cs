@@ -18,7 +18,7 @@ public static class SemaDump
         {
             var ps = f.Params.Select(p => $"{p.Name}: {TyDisplay.Print(p.Type)}");
             var ret = f.ReturnType is null ? "" : $" -> {TyDisplay.Print(f.ReturnType)}";
-            sb.Append($"  [{f.Id,2}] fn {f.Name}({string.Join(", ", ps)}){ret}" + "\n");
+            sb.Append($"  [{f.Id,2}] fn {f.Name}({string.Join(", ", ps)}){ret}  slots={f.SlotCount}" + "\n");
         }
 
         sb.Append($"Structs ({t.Structs.Count})" + "\n");
@@ -38,7 +38,7 @@ public static class SemaDump
         sb.Append($"Impls ({t.Impls.Count})" + "\n");
         foreach (var im in t.Impls)
         {
-            var ms = im.Methods.Select(m => m.Slot >= 0 ? $"{m.Name}@slot{m.Slot}" : $"{m.Name}@?");
+            var ms = im.Methods.Select(m => $"{(m.Slot >= 0 ? $"{m.Name}@slot{m.Slot}" : $"{m.Name}@?")} slots={m.SlotCount}");
             sb.Append($"  impl {im.Trait.Name} for {TyDisplay.Print(im.TargetType)} {{ {string.Join(", ", ms)} }}" + "\n");
         }
 
@@ -64,6 +64,6 @@ public static class SemaDump
         if (m.HasSelf) ps.Add("self");
         foreach (var p in m.Params) ps.Add($"{p.Name}: {TyDisplay.Print(p.Type)}");
         var ret = m.ReturnType is null ? "" : $" -> {TyDisplay.Print(m.ReturnType)}";
-        return $"slot{m.Slot} {m.Name}({string.Join(", ", ps)}){ret}{(m.HasDefaultBody ? " {默认实现}" : "")}";
+        return $"slot{m.Slot} {m.Name}({string.Join(", ", ps)}){ret}{(m.HasDefaultBody ? " {默认实现}" : "")}{(m.IsBuiltin ? " {内建}" : "")}{(m.HasDefaultBody ? $" slots={m.SlotCount}" : "")}";
     }
 }

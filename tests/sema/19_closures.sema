@@ -1,11 +1,11 @@
 Functions (2)
-  [ 0] fn apply(g: fn(i32) -> i32, v: i32) -> i32
-  [ 1] fn f()
+  [ 0] fn apply(g: fn(i32) -> i32, v: i32) -> i32  slots=2
+  [ 1] fn f()  slots=14
 Structs (1)
   struct Box { #0 f: fn(i32) -> i32 }
 Traits (2)
-  trait Len { slot0 len(self) -> i32 }
-  trait Show { slot0 show(self) -> string }
+  trait Len { slot0 len(self) -> i32 {内建} }
+  trait Show { slot0 show(self) -> string {内建} }
 Impls (0)
 Methods (0)
 Captured (1)

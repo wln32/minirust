@@ -1,26 +1,26 @@
 Functions (13)
-  [ 0] fn ok_all_paths(a: i32) -> i32
-  [ 1] fn bad_missing(a: i32) -> i32
-  [ 2] fn bad_empty() -> i32
-  [ 3] fn ok_loops()
-  [ 4] fn bad_break()
-  [ 5] fn bad_continue()
-  [ 6] fn bad_label_not_loop()
-  [ 7] fn bad_unknown_label()
-  [ 8] fn warn_unreachable()
-  [ 9] fn diverge() -> i32
-  [10] fn ok_return_in_loop() -> i32
-  [11] fn bad_infinite_with_break() -> i32
-  [12] fn bad_labeled_break_exits() -> i32
+  [ 0] fn ok_all_paths(a: i32) -> i32  slots=1
+  [ 1] fn bad_missing(a: i32) -> i32  slots=1
+  [ 2] fn bad_empty() -> i32  slots=0
+  [ 3] fn ok_loops()  slots=1
+  [ 4] fn bad_break()  slots=0
+  [ 5] fn bad_continue()  slots=0
+  [ 6] fn bad_label_not_loop()  slots=0
+  [ 7] fn bad_unknown_label()  slots=0
+  [ 8] fn warn_unreachable()  slots=1
+  [ 9] fn diverge() -> i32  slots=0
+  [10] fn ok_return_in_loop() -> i32  slots=0
+  [11] fn bad_infinite_with_break() -> i32  slots=0
+  [12] fn bad_labeled_break_exits() -> i32  slots=0
 Structs (1)
   struct S { #0 v: i32 }
 Traits (4)
-  trait Len { slot0 len(self) -> i32 }
-  trait Show { slot0 show(self) -> string }
+  trait Len { slot0 len(self) -> i32 {内建} }
+  trait Show { slot0 show(self) -> string {内建} }
   trait T { slot0 m(self) -> i32 }
-  trait U { slot0 d(self) -> i32 {默认实现} }
+  trait U { slot0 d(self) -> i32 {默认实现} slots=1 }
 Impls (1)
-  impl T for S { m@slot0 }
+  impl T for S { m@slot0 slots=2 }
 Methods (1)
   S -> m@slot0 impl
 Captured (0)

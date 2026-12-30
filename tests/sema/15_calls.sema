@@ -1,12 +1,12 @@
 Functions (4)
-  [ 0] fn add(a: i32, b: i32) -> i32
-  [ 1] fn noret(x: i32)
-  [ 2] fn apply(g: fn(i32) -> i32, v: i32) -> i32
-  [ 3] fn f(x: i64)
+  [ 0] fn add(a: i32, b: i32) -> i32  slots=2
+  [ 1] fn noret(x: i32)  slots=1
+  [ 2] fn apply(g: fn(i32) -> i32, v: i32) -> i32  slots=2
+  [ 3] fn f(x: i64)  slots=16
 Structs (0)
 Traits (2)
-  trait Len { slot0 len(self) -> i32 }
-  trait Show { slot0 show(self) -> string }
+  trait Len { slot0 len(self) -> i32 {内建} }
+  trait Show { slot0 show(self) -> string {内建} }
 Impls (0)
 Methods (0)
 Captured (0)

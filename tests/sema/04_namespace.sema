@@ -1,13 +1,13 @@
 Functions (1)
-  [ 0] fn Point()
+  [ 0] fn Point()  slots=0
 Structs (1)
   struct Point { #0 x: i32 }
 Traits (3)
   trait Dup { slot0 m(self) -> i32 }
-  trait Len { slot0 len(self) -> i32 }
-  trait Show { slot0 show(self) -> string }
+  trait Len { slot0 len(self) -> i32 {内建} }
+  trait Show { slot0 show(self) -> string {内建} }
 Impls (1)
-  impl Dup for Point { m@slot0 }
+  impl Dup for Point { m@slot0 slots=1 }
 Methods (1)
   Point -> m@slot0 impl
 Captured (0)

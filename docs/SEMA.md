@@ -572,3 +572,61 @@ LSP 的跳转 / 引用 / 重命名需要"名字出现处"的精确区间，而 `
 - **lossless CST**（保留所有 token / 空白 / 红绿树）：那是为了格式化器和增量重解析，代价是前端重写一遍（≈2000 行 + 41 个黄金文件）。我们的文件几十行，**全量重解析就是 0.1ms 级**，收益极小。真要做格式化器可以沿现有 token 流另起一套，不必先动 AST。
 - **增量重解析**：同上，等文件大到需要了再说。`Parse(text)` 保持纯函数即可。
 - **位置编码**：我们的 offset 就是 .NET string 的 `char` 下标 = **UTF-16 code unit**，正好是 LSP 的默认 `positionEncoding`，不用换算；`SourceFile.Position()` 给 1-based 行列，转 LSP 的 0-based 一行代码搞定。
+
+---
+
+## 16. 给解释器补的三样前置（v0.13）
+
+解释器要开帧、建闭包环境、分派内建方法，这三样信息以前 sema 没给。现在都补上了。
+
+#### 16.1 `SlotCount`：帧多大
+
+`FnSymbol.SlotCount` / `MethodSymbol.SlotCount` —— 这个函数体一共用了多少槽位（收尾时由 `TypeChecker` 写回）。
+解释器 `Invoke` 时直接 `new Value[slotCount]`，不用自己去扫 AST 收集 `ResolvedLocal`。
+
+> 注意：**闭包的形参/局部用的是它所在函数的槽位空间**（编号从那个空间继续排），所以体内闭包也会把所在函数的 `SlotCount` 撑大。
+
+#### 16.2 每个闭包的捕获表 + 帧大小
+
+`Annotation.Captures`（只对 `ClosureExpr` 有）= 这个闭包捕获了外层哪些局部变量；
+`Annotation.FrameSize` = 调用它时要开的帧大小（= 所在函数的 `SlotCount`）。
+
+**传递捕获**：内层闭包抓了外层函数的变量时，夹在中间的闭包也要列上 —— 因为槽位是共用的，内层要拿到的那个 Cell 必须一层层传下来。
+
+```rust
+fn nested() -> i32 {              // x=slot0, outer=1, inner=2 → SlotCount=3
+    let x = 1
+    let outer = fn() -> i32 {       // captures=[x@0] frame=3
+        let inner = fn() -> i32 {   // captures=[x@0] frame=3
+            return x
+        }
+        return inner()
+    }
+    return outer()
+}
+```
+
+实现：`_closureCaptures` 是按闭包层级堆的 `List<HashSet<LocalSymbol>>`；`LookupLocal` 发现变量来自更外层的闭包作用域时，**跨过的每一层**都记进去。`FrameSize` 等所在函数体检查完才补（那时才知道槽位总数）。
+
+> 解释器也可以偷懒：建闭包时把当前帧的 `Cell?[]` 整个拷一份（只有被捕获的槽才有 cell，数组很短），这样不用看捕获表也天然支持传递捕获。捕获表留给 LSP 和将来优化用。
+
+#### 16.3 `MethodSymbol.IsBuiltin`
+
+以前解释器只能靠"`ImplFn == null` 且 `!HasDefaultBody`"去**猜**哪个是内建 `show/len` —— 因为内建方法被解析成了 trait 声明的那个 `MethodSymbol`，和"trait 里的默认实现"长得一样。现在 `Prelude` 注册时直接置 `IsBuiltin = true`：
+
+| 情形 | `ImplFn` | `HasDefaultBody` | `IsBuiltin` | 解释器怎么做 |
+|---|---|---|---|---|
+| impl 写了实现 | 有 | false | false | 跑 `ImplFn.Body` |
+| trait 默认实现 | 无 | **true** | false | 跑 `Trait.Ast.Items[name].DefaultBody` |
+| 内建 show / len | 无 | false | **true** | 按接收者的值种类分派 |
+
+#### 16.4 黄金文件里怎么看
+
+`tests/sema` 的 Functions 行多了 `slots=N`（impl 方法也标了），Traits 里内建方法标 `{内建}`；
+`tests/typed` 的闭包节点多了 `captures=[...] frame=N`，内建方法标 `(builtin)`：
+
+```
+[  200..  246] Closure   ty=fn(i32) -> i32   captures=[n@1] frame=5
+[  405..  411] Field     ty=fn() -> string   method show (builtin) name=[407..411]
+[  440..  547] Closure   ty=fn() -> i32      captures=[x@0] frame=3   ← 中间那层也记上了
+```

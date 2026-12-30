@@ -1,11 +1,11 @@
 Functions (1)
-  [ 0] fn f(a: <error>) -> <error>
+  [ 0] fn f(a: <error>) -> <error>  slots=1
 Structs (1)
   struct A { #0 x: <error>; #1 y: <error>; #2 z: <error>; #3 w: <error>; #4 v: [<error>]; #5 u: [<error>; 3] }
 Traits (3)
-  trait Len { slot0 len(self) -> i32 }
+  trait Len { slot0 len(self) -> i32 {内建} }
   trait Shape { slot0 area(self) -> f64 }
-  trait Show { slot0 show(self) -> string }
+  trait Show { slot0 show(self) -> string {内建} }
 Impls (0)
 Methods (0)
 Captured (0)

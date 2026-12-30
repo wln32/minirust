@@ -42,11 +42,11 @@
   [  384..  392] Call           ty=f64              virtual Shape@0
   [  397..  418] Let            ty=-                local f@slot7 name=[401..402]
   [  405..  406] Ident          ty=i32              local a@slot2
-  [  405..  411] Field          ty=fn() -> string   method show name=[407..411]
-  [  405..  413] Call           ty=string           method show
+  [  405..  411] Field          ty=fn() -> string   method show (builtin) name=[407..411]
+  [  405..  413] Call           ty=string           method show (builtin)
   [  418..  437] Let            ty=-                local g@slot8 name=[422..423]
   [  426..  430] StringLit      ty=string           
-  [  426..  434] Field          ty=fn() -> i32      method len name=[431..434]
-  [  426..  436] Call           ty=i32              method len
+  [  426..  434] Field          ty=fn() -> i32      method len (builtin) name=[431..434]
+  [  426..  436] Call           ty=i32              method len (builtin)
 == diagnostics ==
 (none)

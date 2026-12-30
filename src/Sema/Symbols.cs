@@ -40,6 +40,12 @@ public sealed class FnSymbol : Symbol
     /// <summary>null = 无返回类型（语法上省略了 '->'）⇒ 只能作语句调用。Pass 1 回填。</summary>
     public Ty? ReturnType { get; set; }
 
+    /// <summary>
+    /// 这个函数体一共用了多少槽位（Pass 3 收尾写回）。解释器开帧用：
+    /// new Value[SlotCount]。含形参、局部变量、以及体内闭包的形参/局部（共用同一套槽位空间）。
+    /// </summary>
+    public int SlotCount { get; set; }
+
     public FnDecl? Ast { get; set; }
 
     public FnSymbol(int id, string name, SourceSpan declSpan, IReadOnlyList<ParamSymbol> @params)
@@ -162,6 +168,15 @@ public sealed class MethodSymbol
 
     /// <summary>trait 里带默认实现（impl 可以不写）。</summary>
     public bool HasDefaultBody { get; }
+
+    /// <summary>
+    /// 内建方法（Prelude 注册的 show / len）。没有源码 body，运行时按接收者的值种类分派。
+    /// 显式标记是为了让解释器不用靠"ImplFn == null 且没有默认实现"去猜。
+    /// </summary>
+    public bool IsBuiltin { get; set; }
+
+    /// <summary>这个方法体一共用了多少槽位（Pass 3 收尾写回）。解释器开帧用。</summary>
+    public int SlotCount { get; set; }
 
     /// <summary>
     /// dyn 虚调用槽位号 = 在 trait 方法声明里的下标；-1 表示未分配
