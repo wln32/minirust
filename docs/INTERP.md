@@ -153,11 +153,28 @@ while (CondHolds())            // cond 省略 → true
 
 ## 8. 赋值与值语义拷贝
 
-**赋值目标**（三种 lvalue）：
-- `IdentExpr` → 写槽（捕获槽写 Cell）；`ResolvedLocal` 给出槽号
-- `FieldExpr` → `((VStruct)recv).Fields[idx] = v`
-- `IndexExpr` → 数组/切片元素（越界 panic，§11.3）
-- 复合赋值 `a op= b` → 读 a、套二元运算、写回
+**赋值三步走**（`AssignExpr(Target, Op, Value)`，⚠️ 它自己没有标注，目标类型读 `TyOf(Target)`）：
+
+1. **求"地址"**：按 Target 的三种形态各走一路（下表）
+2. **求右值**：`Eval(Value)`
+3. **写回**：`Op == Assign` 就写；复合赋值则"读旧值 → 套对应基础运算 → 写回"
+
+**求值顺序（左到右，Java / Rust 一致）**：先 `receiver` → 再 `index__@` → 最后右值。
+所以 `a[i()] = f()` 里 `i()` 先跑、`f()` 后跑；**下标表达式只求值一次**（别在写回时再求一遍）。
+
+| Target | 怎么定位 | 写回 | 注意 |
+|---|---|---|---|
+| `IdentExpr` | `ResolvedLocal` 给槽号 `local.Slot` | 写槽；`local.Captured` 的槽写进它的 `Cell` | 被闭包捕获的变量必须连 Cell 一起改，否则闭包看不到 |
+| `FieldExpr` | 先 `Eval(Receiver)` 得 `VStruct`，`ResolvedField` 给字段下标 | `Fields[idx] = v`（按字段类型做值语义拷贝） | 接收者是个引用，改字段就是改原对象（struct 引用语义） |
+| `IndexExpr` | `Eval(Receiver)` + `Eval(Index)` | `VArray` → `Items[i]`；`VSlice` → `Backing.Items[Start + i]` | 越界 panic（写也要查，§11.3）；切片写回**底层数组**；`string` 不会出现（sema 已挡 E0306） |
+
+**复合赋值 `a op= b`**：`Op` 映射成基础运算 token（`PlusEq → Plus` …），然后
+`新值 = Binary(基础运算, 读旧值, 右值)` —— **溢出检查 / `+` 拼字符串 / `<<` 右操作数任意整数** 全都复用你那套二元运算，不要另写一份。
+结果按 `TyOf(Target)` 归一化后写回。
+
+**值语义拷贝**：写回前对右值做一次 `CopyIfValueType(值, TyOf(Target))` —— 数组赋值要复制（数组是值语义），struct / string / 切片 / 闭包不动。
+
+**`AssignExpr` 没有值**：`Eval` 返回 null；它只出现在语句位置和 for 的 post 位置。
 
 **数组的值语义**只在四个"转移点"生效：
 
